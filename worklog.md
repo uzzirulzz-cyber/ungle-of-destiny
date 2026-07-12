@@ -158,3 +158,20 @@ Work Log:
 
 Stage Summary:
 - All verified: catalog API returns 9 categories (lingerie:5, swimwear/bikini:4, drink/beer:4, eatable:4, costume/clothes:6, weapon:8, gadget:7, booster:3, material:2). Landing HTML contains Rani/K2 Yellow/Badshah/Mowgli/Daku. Mission play awards bonus points (75 pts from jumps+kills, displayed in profile). ads.txt serves correctly. Lint clean, no browser errors. Note: server prone to OOM kills on 4GB machine during page compilation but serves correctly when pre-warmed.
+
+---
+Task ID: 10-badshah-sultan-beer-weed-vodka
+Agent: main (Z.ai Code)
+Task: Add Badshah Sultan weapon, more beer, weed, and vodka to the shop.
+
+Work Log:
+- Added "Badshah Sultan Scimitar" (⚔️ legendary weapon, 150 gems) — jewel-encrusted royal scimitar, +55% melee damage, +20% intimidation, executes foes below 20% HP. Upgradeable.
+- Added "Sultan's Vodka" (🥃 rare drink, 520 gold) — crystal-clear royal vodka from Badshah's palace, +70 HP, +15% damage resistance 5min, cures fear.
+- Added "Vodka Shot x3" (🍶 common drink, 240 gold) — three fiery shots, +20% courage, -5% accuracy, +35 HP each.
+- Added "Jungle Sage Weed" (🌿 rare eatable, 420 gold) — mystical jungle herb, slows time perception, +25% XP, +10% evasion 10min, +30 energy.
+- Added "Royal Sultan Kush" (🍃 epic eatable, 28 gems) — Badshah's private reserve, +40% XP, +15% evasion, full stamina refill, cures fear, 15min.
+- Added "Jungle Beer Keg" (🛢️ epic drink, 35 gems) — whole keg for camp, party buff: all allies +10% damage, +50 HP, +courage 20min.
+- Catalog now has 49 items across 9 categories (weapons: 9, drinks: 7, eatables: 6).
+
+Stage Summary:
+- All 6 new items verified via catalog API (200). Page compiles (200). Lint clean. Badshah Sultan Scimitar is the most powerful legendary weapon; vodka/weed/beer keg added with thematic game effects.
