@@ -21,6 +21,7 @@ const CATS = [
   { id: "costume", label: "Clothes" },
   { id: "swimwear", label: "Bikini" },
   { id: "lingerie", label: "Lingerie" },
+  { id: "vice", label: "🍹 Badshah Bar" },
   { id: "eatable", label: "Eatables" },
   { id: "drink", label: "Beer" },
   { id: "booster", label: "Boosters" },
@@ -49,7 +50,11 @@ export function ShopTab({ onBuyGems }: { onBuyGems: () => void }) {
   }, []);
 
   const filtered = catalog.filter((i) => {
-    if (cat !== "all" && i.type !== cat) return false;
+    if (cat === "vice") {
+      if (!i.vice) return false;
+    } else if (cat !== "all" && i.type !== cat) {
+      return false;
+    }
     if (q && !i.name.toLowerCase().includes(q.toLowerCase())) return false;
     return true;
   });

@@ -175,3 +175,21 @@ Work Log:
 
 Stage Summary:
 - All 6 new items verified via catalog API (200). Page compiles (200). Lint clean. Badshah Sultan Scimitar is the most powerful legendary weapon; vodka/weed/beer keg added with thematic game effects.
+
+---
+Task ID: 10-badshah-bar
+Agent: main (Z.ai Code)
+Task: Add Badshah Sultan weapon, BEER, weed, and vodka as a dedicated shop section.
+
+Work Log:
+- Added `vice?: boolean` field to ShopItem interface for Badshah Bar items.
+- Tagged all existing beer/weed/vodka items + Badshah Sultan Scimitar with `vice: true`.
+- Added 4 new Badshah-themed items: Sultan's Golden Pistol (weapon, 85 gems), Sultan's Royal Whisky (drink, 32 gems), Jungle Weed Brownie (eatable, 360 gold), Sultan's Vodka Flask (drink, 480 gold).
+- Added "🍹 Badshah Bar" filter to shop-tab.tsx CATS array (between Lingerie and Eatables).
+- Updated filter logic: `cat === "vice"` filters by `i.vice` flag instead of type, surfacing all bar/weapon items together regardless of category.
+- Total Badshah Bar items: 12 (2 weapons + 7 drinks + 3 eatables).
+
+Stage Summary:
+- Verified via catalog API: 12 vice items returned (Badshah Sultan Scimitar, Sultan's Golden Pistol, Jungle Brew Beer, Iced Jungle Lager, Sultan's Vodka, Vodka Shot x3, Jungle Sage Weed, Royal Sultan Kush, Jungle Beer Keg, Sultan's Royal Whisky, Jungle Weed Brownie, Sultan's Vodka Flask).
+- Verified via Agent Browser: "🍹 Badshah Bar" filter button renders, clicking it displays all 12 items with correct names/descriptions/prices.
+- Lint clean, zero browser errors. Server prone to OOM on 4GB machine during page compilation but serves correctly when pre-warmed.
