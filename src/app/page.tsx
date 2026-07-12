@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { LandingHome } from "@/components/landing/landing-home";
 import { UserPanel } from "@/components/user-panel/user-panel";
 import { AdminPanel } from "@/components/admin-panel/admin-panel";
+import { AdminLogin } from "@/components/admin-panel/admin-login";
+import { useAdminAuth } from "@/lib/admin-auth-store";
 
 type Section = "home" | "play" | "admin";
 
@@ -20,6 +22,9 @@ const NAV: { id: Section; label: string; icon: React.ElementType }[] = [
 export default function Home() {
   const [section, setSection] = useState<Section>("home");
   const [mobileOpen, setMobileOpen] = useState(false);
+  const adminAuthed = useAdminAuth((s) => s.isAuthenticated);
+  const adminUser = useAdminAuth((s) => s.user);
+  const adminLogout = useAdminAuth((s) => s.logout);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -160,7 +165,7 @@ export default function Home() {
           >
             {section === "home" && <LandingHome onPlay={() => go("play")} onAdmin={() => go("admin")} />}
             {section === "play" && <UserPanel />}
-            {section === "admin" && <AdminPanel />}
+            {section === "admin" && (adminAuthed ? <AdminPanel /> : <AdminLogin />)}
           </motion.div>
         </AnimatePresence>
       </main>

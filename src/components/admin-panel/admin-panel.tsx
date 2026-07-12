@@ -36,8 +36,10 @@ import {
   Crown,
   UserCog,
   Cpu,
+  LogOut,
 } from "lucide-react";
 import { toast } from "sonner";
+import { useAdminAuth } from "@/lib/admin-auth-store";
 import {
   AreaChart,
   Area,
@@ -413,6 +415,8 @@ function AdminSidebar({
   section: AdminSection;
   setSection: (s: AdminSection) => void;
 }) {
+  const adminUser = useAdminAuth((s) => s.user);
+  const logout = useAdminAuth((s) => s.logout);
   return (
     <nav className="rounded-xl border border-border bg-card/40 p-3 backdrop-blur-sm">
       <div className="space-y-1">
@@ -442,12 +446,19 @@ function AdminSidebar({
           <div className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-emerald-500/30 to-amber-500/20 text-base ring-1 ring-inset ring-emerald-500/40">
             🛡️
           </div>
-          <div className="min-w-0">
-            <p className="truncate text-xs font-bold text-foreground">admin_marcus</p>
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-bold text-foreground">{adminUser?.username || "admin"}</p>
             <p className="flex items-center gap-1 text-[10px] font-medium text-amber-400">
-              <Crown className="h-2.5 w-2.5" /> Super Admin
+              <Crown className="h-2.5 w-2.5" /> {adminUser?.role || "Super Admin"}
             </p>
           </div>
+          <button
+            onClick={() => { logout(); toast("Signed out of admin console"); }}
+            className="flex h-8 w-8 items-center justify-center rounded-lg border border-border text-muted-foreground transition-colors hover:border-rose-500/40 hover:text-rose-300"
+            title="Sign out"
+          >
+            <LogOut className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
     </nav>

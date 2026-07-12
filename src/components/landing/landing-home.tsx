@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import {
   Play,
@@ -32,6 +33,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SectionTitle, GoldDivider } from "@/components/game/badges";
 import { AdBanner } from "@/components/game/ad-banner";
+import { TrailerModal } from "@/components/landing/trailer-modal";
 
 const GENRES = ["Action Adventure", "Open World Survival", "Romance RPG", "Puzzle", "Story Driven"];
 
@@ -82,9 +84,10 @@ const GALLERY = [
 ];
 
 export function LandingHome({ onPlay, onAdmin }: { onPlay: () => void; onAdmin: () => void }) {
+  const [trailerOpen, setTrailerOpen] = useState(false);
   return (
     <div className="relative">
-      <Hero onPlay={onPlay} />
+      <Hero onPlay={onPlay} onWatchTrailer={() => setTrailerOpen(true)} />
       <StorySection />
       <CharactersSection />
       <RosterSection />
@@ -95,6 +98,7 @@ export function LandingHome({ onPlay, onAdmin }: { onPlay: () => void; onAdmin: 
       <AdSection slot="2222222222" />
       <FeaturesSection />
       <FinalCTA onPlay={onPlay} onAdmin={onAdmin} />
+      <TrailerModal open={trailerOpen} onOpenChange={setTrailerOpen} />
     </div>
   );
 }
@@ -109,7 +113,7 @@ function AdSection({ slot }: { slot: string }) {
 }
 
 /* ----------------------------- HERO ----------------------------- */
-function Hero({ onPlay }: { onPlay: () => void }) {
+function Hero({ onPlay, onWatchTrailer }: { onPlay: () => void; onWatchTrailer: () => void }) {
   const { scrollY } = useScroll();
   const y = useTransform(scrollY, [0, 600], [0, 120]);
   const opacity = useTransform(scrollY, [0, 500], [1, 0]);
@@ -177,6 +181,7 @@ function Hero({ onPlay }: { onPlay: () => void }) {
               Play Now
             </Button>
             <Button
+              onClick={onWatchTrailer}
               size="lg"
               variant="outline"
               className="h-12 gap-2 border-border bg-card/40 px-7 text-base font-semibold backdrop-blur-sm hover:bg-card/70"
