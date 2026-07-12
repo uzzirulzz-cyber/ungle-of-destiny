@@ -1,46 +1,76 @@
-import { NextRequest, NextResponse } from "next/server";
-import { db } from "@/lib/db";
+import { NextResponse } from "next/server";
 
 export const dynamic = "force-dynamic";
 
-// POST /api/game/shop/catalog — returns the full shop catalog
+// GET /api/game/shop/catalog — returns the full shop catalog
 export async function GET() {
-  const catalog = SHOP_CATALOG;
-  return NextResponse.json({ catalog });
+  return NextResponse.json({ catalog: SHOP_CATALOG });
 }
 
 export interface ShopItem {
   id: string;
   name: string;
   icon: string;
-  type: "weapon" | "tool" | "skin" | "booster" | "material" | "bundle";
+  type: "weapon" | "tool" | "skin" | "costume" | "swimwear" | "gadget" | "eatable" | "drink" | "booster" | "material";
   rarity: string;
   cost: number;
   currency: "gold" | "gems";
   description: string;
   upgradeable: boolean;
   effect?: string;
+  fixed?: boolean; // fixed price (no haggling)
 }
 
 export const SHOP_CATALOG: ShopItem[] = [
-  // Weapons
-  { id: "wpn_compound_bow", name: "Compound Bow", icon: "🏹", type: "weapon", rarity: "rare", cost: 3200, currency: "gold", description: "High-draw compound bow with silent release. +18% ranged damage.", upgradeable: true, effect: "+18% Ranged DMG" },
-  { id: "wpn_assault_rifle", name: "Jungle Carbine", icon: "🔫", type: "weapon", rarity: "epic", cost: 45, currency: "gems", description: "Full-auto carbine tuned for wet environments. +25% fire rate.", upgradeable: true, effect: "+25% Fire Rate" },
-  { id: "wpn_relic_blade", name: "Relic Blade", icon: "🗡️", type: "weapon", rarity: "legendary", cost: 12000, currency: "gold", description: "Ancient blade humming with power. +40% melee damage, life steal.", upgradeable: true, effect: "+40% Melee, 8% Lifesteal" },
-  { id: "wpn_spear_aria", name: "Aria's Spear", icon: "🔱", type: "weapon", rarity: "epic", cost: 6800, currency: "gold", description: "Guardian-forged spear. +30% throw distance, bleed on hit.", upgradeable: true, effect: "+30% Throw, Bleed" },
-  // Tools
-  { id: "tool_grapple_mk2", name: "Grapple Hook Mk2", icon: "🪝", type: "tool", rarity: "epic", cost: 30, currency: "gems", description: "Extended-range grappling hook. Reach any ledge.", upgradeable: false, effect: "+Climb Range" },
-  { id: "tool_nvg", name: "Night Vision Goggles", icon: "🥽", type: "tool", rarity: "epic", cost: 22, currency: "gems", description: "See clearly in the darkest jungle night.", upgradeable: false, effect: "Night Vision" },
-  { id: "tool_relic_compass", name: "Relic Compass", icon: "🧭", type: "tool", rarity: "legendary", cost: 80, currency: "gems", description: "Points toward the nearest relic fragment.", upgradeable: false, effect: "Relic Detection" },
-  // Skins
-  { id: "skin_emerald_aria", name: "Emerald Aria Skin", icon: "✨", type: "skin", rarity: "legendary", cost: 60, currency: "gems", description: "Exclusive emerald armor skin for Aria.", upgradeable: false },
-  { id: "skin_explorer_ethan", name: "Veteran Explorer Ethan", icon: "🧭", type: "skin", rarity: "epic", cost: 35, currency: "gems", description: "Battle-worn explorer outfit for Ethan.", upgradeable: false },
-  { id: "skin_tiger_pelt", name: "Tiger Pelt Cloak", icon: "🐯", type: "skin", rarity: "rare", cost: 2400, currency: "gold", description: "Stealth-boosting cloak crafted from tiger hide.", upgradeable: false, effect: "+10% Stealth" },
-  // Boosters
-  { id: "boost_xp_2x", name: "2× XP Elixir (1h)", icon: "🧪", type: "booster", rarity: "rare", cost: 15, currency: "gems", description: "Double all XP gains for 1 hour.", upgradeable: false, effect: "2× XP · 1h" },
-  { id: "boost_gold_2x", name: "2× Gold Elixir (1h)", icon: "💰", type: "booster", rarity: "rare", cost: 15, currency: "gems", description: "Double all gold gains for 1 hour.", upgradeable: false, effect: "2× Gold · 1h" },
-  { id: "boost_stamina", name: "Endurance Tonic", icon: "⚡", type: "booster", rarity: "common", cost: 800, currency: "gold", description: "Instantly refills stamina and energy.", upgradeable: false, effect: "Refill Stamina" },
-  // Materials
-  { id: "mat_spirit_stone", name: "Spirit Stone", icon: "💎", type: "material", rarity: "legendary", cost: 5000, currency: "gold", description: "Rare crystal for crafting legendary gear.", upgradeable: false },
-  { id: "mat_ancient_coin", name: "Ancient Coin x5", icon: "🪙", type: "material", rarity: "epic", cost: 3000, currency: "gold", description: "Currency of the lost civilization. Bundle of 5.", upgradeable: false },
+  /* ---------------- WEAPONS ---------------- */
+  { id: "wpn_compound_bow", name: "Compound Bow", icon: "🏹", type: "weapon", rarity: "rare", cost: 3200, currency: "gold", description: "High-draw compound bow with silent release. +18% ranged damage.", upgradeable: true, effect: "+18% Ranged DMG", fixed: true },
+  { id: "wpn_assault_rifle", name: "Jungle Carbine", icon: "🔫", type: "weapon", rarity: "epic", cost: 45, currency: "gems", description: "Full-auto carbine tuned for wet environments. +25% fire rate.", upgradeable: true, effect: "+25% Fire Rate", fixed: true },
+  { id: "wpn_relic_blade", name: "Relic Blade", icon: "🗡️", type: "weapon", rarity: "legendary", cost: 12000, currency: "gold", description: "Ancient blade humming with power. +40% melee damage, life steal.", upgradeable: true, effect: "+40% Melee, 8% Lifesteal", fixed: true },
+  { id: "wpn_spear_aria", name: "Aria's Spear", icon: "🔱", type: "weapon", rarity: "epic", cost: 6800, currency: "gold", description: "Guardian-forged spear. +30% throw distance, bleed on hit.", upgradeable: true, effect: "+30% Throw, Bleed", fixed: true },
+  { id: "wpn_k2_yellow", name: "K2 Yellow Rifle", icon: "🔫", type: "weapon", rarity: "legendary", cost: 95, currency: "gems", description: "Badshah's signature golden K2 rifle. Explosive rounds, +50% damage.", upgradeable: true, effect: "+50% DMG, Explosive", fixed: true },
+  { id: "wpn_daku_revolver", name: "Daku's Revolver", icon: "🔫", type: "weapon", rarity: "epic", cost: 5400, currency: "gold", description: "Looted vintage revolver. High crit chance, intimidating roar.", upgradeable: true, effect: "+35% Crit", fixed: true },
+  { id: "wpn_mowgli_staff", name: "Mowgli's Staff", icon: "🪵", type: "weapon", rarity: "rare", cost: 2800, currency: "gold", description: "Carved jungle staff. +20% knockback, summons wolf spirit.", upgradeable: true, effect: "+20% Knockback", fixed: true },
+  { id: "wpn_rani_daggers", name: "Rani's Twin Daggers", icon: "🗡️", type: "weapon", rarity: "epic", cost: 7200, currency: "gold", description: "Dancer's curved daggers. +30% attack speed, bleed combo.", upgradeable: true, effect: "+30% Atk Speed", fixed: true },
+
+  /* ---------------- GADGETS ---------------- */
+  { id: "gad_grapple_mk2", name: "Grapple Hook Mk2", icon: "🪝", type: "gadget", rarity: "epic", cost: 30, currency: "gems", description: "Extended-range grappling hook. Reach any ledge.", upgradeable: false, effect: "+Climb Range", fixed: true },
+  { id: "gad_nvg", name: "Night Vision Goggles", icon: "🥽", type: "gadget", rarity: "epic", cost: 22, currency: "gems", description: "See clearly in the darkest jungle night.", upgradeable: false, effect: "Night Vision", fixed: true },
+  { id: "gad_relic_compass", name: "Relic Compass", icon: "🧭", type: "gadget", rarity: "legendary", cost: 80, currency: "gems", description: "Points toward the nearest relic fragment.", upgradeable: false, effect: "Relic Detection", fixed: true },
+  { id: "gad_drone", name: "Scout Drone", icon: "🚁", type: "gadget", rarity: "epic", cost: 40, currency: "gems", description: "Deployable recon drone. Reveals enemies in 200m radius.", upgradeable: false, effect: "Recon 200m", fixed: true },
+  { id: "gad_c4", name: "C4 Charge", icon: "🧨", type: "gadget", rarity: "rare", cost: 1500, currency: "gold", description: "Remote-detonated explosive. Breach walls & clear camps.", upgradeable: false, effect: "Breach + Blast", fixed: true },
+  { id: "gad_trap", name: "Snare Trap", icon: "🪤", type: "gadget", rarity: "common", cost: 600, currency: "gold", description: "Concealed snare. Immobilizes beasts and patrols.", upgradeable: false, effect: "Immobilize 8s", fixed: true },
+  { id: "gad_radio", name: "Field Radio", icon: "📻", type: "gadget", rarity: "rare", cost: 1800, currency: "gold", description: "Call in supply drops and airstrikes from base camp.", upgradeable: false, effect: "Airstrike", fixed: true },
+
+  /* ---------------- COSTUMES / CLOTHING ---------------- */
+  { id: "cos_emerald_aria", name: "Emerald Aria Armor", icon: "✨", type: "costume", rarity: "legendary", cost: 60, currency: "gems", description: "Exclusive emerald armor costume for Aria. +15% defense.", upgradeable: false, effect: "+15% DEF", fixed: true },
+  { id: "cos_veteran_ethan", name: "Veteran Explorer Outfit", icon: "🧭", type: "costume", rarity: "epic", cost: 35, currency: "gems", description: "Battle-worn explorer outfit for Ethan. +10% stamina.", upgradeable: false, effect: "+10% Stamina", fixed: true },
+  { id: "cos_tiger_pelt", name: "Tiger Pelt Cloak", icon: "🐯", type: "costume", rarity: "rare", cost: 2400, currency: "gold", description: "Stealth-boosting cloak crafted from tiger hide.", upgradeable: false, effect: "+10% Stealth", fixed: true },
+  { id: "cos_tribal_rani", name: "Rani's Festival Silks", icon: "💃", type: "costume", rarity: "epic", cost: 42, currency: "gems", description: "Flowing emerald-and-gold silks of the jungle dancer. +12% charm.", upgradeable: false, effect: "+12% Charm", fixed: true },
+  { id: "cos_badshah_robes", name: "Badshah's Royal Robes", icon: "👑", type: "costume", rarity: "legendary", cost: 120, currency: "gems", description: "The king's ceremonial robes. Intimidates lesser enemies.", upgradeable: false, effect: "Intimidate Foes", fixed: true },
+  { id: "cos_mowgli_loincloth", name: "Mowgli's Woven Gear", icon: "🍃", type: "costume", rarity: "rare", cost: 28, currency: "gems", description: "Light woven jungle gear. +15% movement speed.", upgradeable: false, effect: "+15% Move Speed", fixed: true },
+
+  /* ---------------- SWIMWEAR / RIVER WEAR ---------------- */
+  { id: "swm_jungle_bikini", name: "Jungle River Bikini", icon: "👙", type: "swimwear", rarity: "rare", cost: 1800, currency: "gold", description: "Practical river swimwear for waterfall climbs. +20% swim speed.", upgradeable: false, effect: "+20% Swim", fixed: true },
+  { id: "swm_emerald_swimsuit", name: "Emerald One-Piece", icon: "🩱", type: "swimwear", rarity: "epic", cost: 38, currency: "gems", description: "Sleek emerald swimsuit. +15% stamina in water.", upgradeable: false, effect: "+15% Aqua Stamina", fixed: true },
+  { id: "swm_trunks_ethan", name: "Explorer Swim Trunks", icon: "🩲", type: "swimwear", rarity: "common", cost: 900, currency: "gold", description: "Quick-dry trunks for river crossings. +10% swim speed.", upgradeable: false, effect: "+10% Swim", fixed: true },
+  { id: "swm_tribal_loincloth", name: "Tribal Loincloth", icon: "🌿", type: "swimwear", rarity: "common", cost: 700, currency: "gold", description: "Traditional tribal river wear. Lightweight and agile.", upgradeable: false, effect: "+8% Agility", fixed: true },
+
+  /* ---------------- EATABLES & DRINKS ---------------- */
+  { id: "eat_jungle_beer", name: "Jungle Brew Beer", icon: "🍺", type: "drink", rarity: "common", cost: 120, currency: "gold", description: "Locally brewed jungle beer. Restores 30 HP, +5% courage.", upgradeable: false, effect: "+30 HP, +Courage", fixed: true },
+  { id: "eat_honey_mead", name: "Royal Honey Mead", icon: "🍯", type: "drink", rarity: "rare", cost: 450, currency: "gold", description: "Badshah's favored mead. Restores 60 HP, +10% damage for 5 min.", upgradeable: false, effect: "+60 HP, +10% DMG", fixed: true },
+  { id: "eat_roast_meat", name: "Tiger Roast", icon: "🍖", type: "eatable", rarity: "common", cost: 200, currency: "gold", description: "Hearty roasted meat. Restores 50 HP over 10 seconds.", upgradeable: false, effect: "+50 HP Regen", fixed: true },
+  { id: "eat_jungle_fruit", name: "Wild Mango", icon: "🥭", type: "eatable", rarity: "common", cost: 80, currency: "gold", description: "Sweet jungle mango. Restores 20 HP instantly.", upgradeable: false, effect: "+20 HP", fixed: true },
+  { id: "eat_energy_bar", name: "Explorer's Ration", icon: "🍫", type: "eatable", rarity: "common", cost: 150, currency: "gold", description: "Dense ration bar. Restores 40 stamina.", upgradeable: false, effect: "+40 Stamina", fixed: true },
+  { id: "eat_spicy_curry", name: "Badshah's Curry", icon: "🍛", type: "eatable", rarity: "rare", cost: 380, currency: "gold", description: "Fiery royal curry. +15% damage, +10% stamina for 10 min.", upgradeable: false, effect: "+15% DMG, +Stamina", fixed: true },
+  { id: "eat_mana_tea", name: "Shaman's Tea", icon: "🍵", type: "drink", rarity: "rare", cost: 320, currency: "gold", description: "Mystical herbal tea. Restores 50 energy, +5% XP for 10 min.", upgradeable: false, effect: "+50 Energy, +5% XP", fixed: true },
+  { id: "eat_cooled_beer", name: "Iced Jungle Lager", icon: "🍻", type: "drink", rarity: "common", cost: 180, currency: "gold", description: "Ice-cold lager. Restores 40 HP, cures fear effects.", upgradeable: false, effect: "+40 HP, Cure Fear", fixed: true },
+
+  /* ---------------- BOOSTERS ---------------- */
+  { id: "boost_xp_2x", name: "2× XP Elixir (1h)", icon: "🧪", type: "booster", rarity: "rare", cost: 15, currency: "gems", description: "Double all XP gains for 1 hour.", upgradeable: false, effect: "2× XP · 1h", fixed: true },
+  { id: "boost_gold_2x", name: "2× Gold Elixir (1h)", icon: "💰", type: "booster", rarity: "rare", cost: 15, currency: "gems", description: "Double all gold gains for 1 hour.", upgradeable: false, effect: "2× Gold · 1h", fixed: true },
+  { id: "boost_stamina", name: "Endurance Tonic", icon: "⚡", type: "booster", rarity: "common", cost: 800, currency: "gold", description: "Instantly refills stamina and energy.", upgradeable: false, effect: "Refill Stamina", fixed: true },
+
+  /* ---------------- MATERIALS ---------------- */
+  { id: "mat_spirit_stone", name: "Spirit Stone", icon: "💎", type: "material", rarity: "legendary", cost: 5000, currency: "gold", description: "Rare crystal for crafting legendary gear.", upgradeable: false, fixed: true },
+  { id: "mat_ancient_coin", name: "Ancient Coin x5", icon: "🪙", type: "material", rarity: "epic", cost: 3000, currency: "gold", description: "Currency of the lost civilization. Bundle of 5.", upgradeable: false, fixed: true },
 ];

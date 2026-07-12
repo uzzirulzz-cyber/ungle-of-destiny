@@ -71,6 +71,9 @@ export interface GameState {
   relicsFound: number;
   headshots: number;
   totalEarnedGold: number;
+  totalJumps: number;
+  totalKills: number;
+  bonusPoints: number;
 
   // Actions
   addXp: (amount: number) => { leveledUp: boolean; newLevel: number };
@@ -79,6 +82,7 @@ export interface GameState {
   spendGold: (amount: number) => boolean;
   spendGems: (amount: number) => boolean;
   completeMission: (id: string, gold: number, xp: number) => { leveledUp: boolean; newLevel: number };
+  recordRunStats: (jumps: number, kills: number) => { bonusGold: number; bonusXp: number };
   startRun: (id: string) => void;
   endRun: (id: string) => void;
   buyItem: (item: { id: string; name: string; icon: string; rarity: string; type: string }, cost: number, currency: "gold" | "gems") => boolean;
@@ -154,6 +158,9 @@ const initialState = {
   relicsFound: 6,
   headshots: 342,
   totalEarnedGold: 18450,
+  totalJumps: 0,
+  totalKills: 0,
+  bonusPoints: 0,
 };
 
 export const useGame = create<GameState>()(
@@ -225,6 +232,22 @@ export const useGame = create<GameState>()(
           headshots: state.headshots + Math.floor(Math.random() * 8),
         });
         return { leveledUp, newLevel: level };
+      },
+
+      recordRunStats: (jumps, kills) => {
+        // bonus points: +10 per jump, +25 per kill
+        const bonusGold = jumps * 10 + kills * 25;
+        const bonusXp = jumps * 5 + kills * 15;
+        set((s) => ({
+          totalJumps: s.totalJumps + jumps,
+          totalKills: s.totalKills + kills,
+          bonusPoints: s.bonusPoints + jumps * 10 + kills * 25,
+          enemiesDefeated: s.enemiesDefeated + kills,
+          gold: s.gold + bonusGold,
+          totalEarnedGold: s.totalEarnedGold + bonusGold,
+        }));
+        get().addXp(bonusXp);
+        return { bonusGold, bonusXp };
       },
 
       startRun: (id) =>

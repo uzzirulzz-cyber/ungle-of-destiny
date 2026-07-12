@@ -48,6 +48,7 @@ const RUN_EVENTS = [
 
 export function MissionRunner({ mission, open, onOpenChange }: Props) {
   const completeMission = useGame((s) => s.completeMission);
+  const recordRunStats = useGame((s) => s.recordRunStats);
   const startRun = useGame((s) => s.startRun);
   const endRun = useGame((s) => s.endRun);
   const level = useGame((s) => s.level);
@@ -58,11 +59,17 @@ export function MissionRunner({ mission, open, onOpenChange }: Props) {
   const [phase, setPhase] = useState<Phase>(isCompleted ? "reward" : "brief");
   const [runProgress, setRunProgress] = useState(0);
   const [eventIdx, setEventIdx] = useState(0);
+  const [jumps, setJumps] = useState(0);
+  const [kills, setKills] = useState(0);
+  const [bonus, setBonus] = useState<{ bonusGold: number; bonusXp: number } | null>(null);
   const [rewards, setRewards] = useState<{ gold: number; xp: number } | null>(
     isCompleted && mission ? { gold: mission.rewardCurrency, xp: mission.rewardXp } : null,
   );
   const [leveledUp, setLeveledUp] = useState<{ leveledUp: boolean; newLevel: number } | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  // refs to track live jump/kill counts for the finishMission closure
+  const jumpsRef = useRef(0);
+  const killsRef = useRef(0);
 
   // cleanup timer on unmount
   useEffect(() => () => { if (timerRef.current) clearInterval(timerRef.current); }, []);
@@ -83,12 +90,20 @@ export function MissionRunner({ mission, open, onOpenChange }: Props) {
     }
     setPhase("running");
     setRunProgress(0);
+    setJumps(0);
+    setKills(0);
+    jumpsRef.current = 0;
+    killsRef.current = 0;
+    setBonus(null);
     startRun(mission.id);
 
-    // simulate a run ~ 6 seconds, with event updates
+    // simulate a run ~ 6 seconds, with event updates + jump/kill tracking
     let p = 0;
     timerRef.current = setInterval(() => {
       p += 6 + Math.random() * 9;
+      // accumulate jumps & kills as you traverse the jungle
+      if (Math.random() > 0.55) { jumpsRef.current += 1; setJumps(jumpsRef.current); }
+      if (Math.random() > 0.65) { killsRef.current += 1; setKills(killsRef.current); }
       if (p >= 100) {
         p = 100;
         if (timerRef.current) clearInterval(timerRef.current);
@@ -115,6 +130,9 @@ export function MissionRunner({ mission, open, onOpenChange }: Props) {
       });
       const data = await res.json();
       const finalRewards = data.rewards || { gold: mission.rewardCurrency, xp: mission.rewardXp };
+      // award bonus points for jumps & kills
+      const bonusResult = recordRunStats(jumpsRef.current, killsRef.current);
+      setBonus(bonusResult);
       setRewards(finalRewards);
       const result = completeMission(mission.id, finalRewards.gold, finalRewards.xp);
       setLeveledUp(result);
@@ -125,11 +143,13 @@ export function MissionRunner({ mission, open, onOpenChange }: Props) {
         });
       } else {
         toast.success("Mission Complete!", {
-          description: `+${finalRewards.gold} gold · +${finalRewards.xp} XP`,
+          description: `+${finalRewards.gold} gold · +${finalRewards.xp} XP · ${jumpsRef.current} jumps · ${killsRef.current} kills`,
         });
       }
     } catch {
       // fallback to client-only
+      const bonusResult = recordRunStats(jumpsRef.current, killsRef.current);
+      setBonus(bonusResult);
       const result = completeMission(mission.id, mission.rewardCurrency, mission.rewardXp);
       setRewards({ gold: mission.rewardCurrency, xp: mission.rewardXp });
       setLeveledUp(result);
@@ -247,6 +267,26 @@ export function MissionRunner({ mission, open, onOpenChange }: Props) {
                     <Progress value={runProgress} className="h-2.5" />
                   </div>
 
+                  {/* Bonus counters */}
+                  <div className="mt-3 grid grid-cols-2 gap-2">
+                    <div className="flex items-center gap-2 rounded-lg border border-sky-500/30 bg-sky-500/10 px-3 py-2">
+                      <span className="text-lg">🦘</span>
+                      <div className="text-left">
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-sky-300">Jumps</div>
+                        <div className="text-base font-black text-foreground">{jumps}</div>
+                      </div>
+                      <span className="ml-auto text-[10px] text-sky-300/70">+10 pts each</span>
+                    </div>
+                    <div className="flex items-center gap-2 rounded-lg border border-rose-500/30 bg-rose-500/10 px-3 py-2">
+                      <span className="text-lg">💀</span>
+                      <div className="text-left">
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-rose-300">Kills</div>
+                        <div className="text-base font-black text-foreground">{kills}</div>
+                      </div>
+                      <span className="ml-auto text-[10px] text-rose-300/70">+25 pts each</span>
+                    </div>
+                  </div>
+
                   {/* Live event log */}
                   <div className="mt-5 min-h-[3.5rem] rounded-lg border border-border bg-background/50 p-3">
                     <motion.p
@@ -302,6 +342,32 @@ export function MissionRunner({ mission, open, onOpenChange }: Props) {
                     <RewardChip icon={<Coins className="h-4 w-4 text-amber-400" />} label="Gold Earned" value={`+${rewards.gold}`} highlight />
                     <RewardChip icon={<Sparkles className="h-4 w-4 text-emerald-400" />} label="XP Earned" value={`+${rewards.xp}`} highlight />
                   </div>
+
+                  {bonus && (bonus.bonusGold > 0 || bonus.bonusXp > 0) && (
+                    <div className="mt-3 rounded-lg border border-sky-500/30 bg-sky-500/5 p-3">
+                      <div className="flex items-center gap-2 text-xs font-bold text-sky-300">
+                        <span>🎁</span> Bonus Points — Jumps & Kills
+                      </div>
+                      <div className="mt-2 grid grid-cols-2 gap-2 text-xs">
+                        <div className="flex items-center justify-between rounded-md bg-background/50 px-2 py-1">
+                          <span className="text-muted-foreground">🦘 {jumps} jumps</span>
+                          <span className="font-bold text-sky-300">+{jumps * 10} pts</span>
+                        </div>
+                        <div className="flex items-center justify-between rounded-md bg-background/50 px-2 py-1">
+                          <span className="text-muted-foreground">💀 {kills} kills</span>
+                          <span className="font-bold text-rose-300">+{kills * 25} pts</span>
+                        </div>
+                        <div className="flex items-center justify-between rounded-md bg-background/50 px-2 py-1">
+                          <span className="text-muted-foreground">Bonus gold</span>
+                          <span className="font-bold text-amber-300">+{bonus.bonusGold}</span>
+                        </div>
+                        <div className="flex items-center justify-between rounded-md bg-background/50 px-2 py-1">
+                          <span className="text-muted-foreground">Bonus XP</span>
+                          <span className="font-bold text-emerald-300">+{bonus.bonusXp}</span>
+                        </div>
+                      </div>
+                    </div>
+                  )}
 
                   <Button onClick={close} className="mt-5 w-full gap-2">
                     Claim Rewards <ChevronRight className="h-4 w-4" />

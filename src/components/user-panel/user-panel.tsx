@@ -80,6 +80,7 @@ import { MissionRunner, type Mission } from "@/components/user-panel/mission-run
 import { ShopTab } from "@/components/user-panel/shop-tab";
 import { AutoBotTab } from "@/components/user-panel/autobot-tab";
 import { PaymentModal } from "@/components/user-panel/payment-modal";
+import { AdBanner } from "@/components/game/ad-banner";
 
 /* ------------------------------------------------------------------ */
 /*  Player identity (hard-coded)                                       */
@@ -183,6 +184,7 @@ function ProfileHeader({ onBuyGems }: { onBuyGems: () => void }) {
   const country = useGame((s) => s.country);
   const playtimeHours = useGame((s) => s.playtimeHours);
   const joinedAt = useGame((s) => s.joinedAt);
+  const bonusPoints = useGame((s) => s.bonusPoints);
   const xpPct = (xp / xpToNext) * 100;
   return (
     <Card className={cn(CARD_BASE, "overflow-hidden")}>
@@ -298,6 +300,12 @@ function ProfileHeader({ onBuyGems }: { onBuyGems: () => void }) {
               accent="emerald"
             />
           </button>
+          <StatChip
+            icon={<Trophy className="h-3.5 w-3.5" />}
+            label="Bonus"
+            value={`${formatNumber(bonusPoints)} pts`}
+            accent="emerald"
+          />
         </div>
       </CardContent>
     </Card>
@@ -1578,6 +1586,10 @@ export function UserPanel() {
       >
         <ProfileHeader onBuyGems={() => setPayOpen(true)} />
       </motion.div>
+
+      <div className="mt-4">
+        <AdBanner slot="3333333333" format="horizontal" />
+      </div>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as TabId)} className="mt-6">
         <div className="overflow-x-auto pb-1 [scrollbar-width:thin]">

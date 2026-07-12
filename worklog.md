@@ -121,3 +121,21 @@ Work Log:
 
 Stage Summary:
 - All 5 requested features working + verified via Agent Browser: mission play→complete→reward (gold 18.4K→18.7K, POST 200), shop buy (gold→15.5K, item "Owned", POST 200), bot deploy (gems 320→300, POST 200) + collect (POST 200), payment checkout (gems 300→400, POST 200, transactionId). State persists across reload (Zustand localStorage). Lint clean, zero browser errors.
+
+---
+Task ID: 9-content-expansion
+Agent: main (Z.ai Code)
+Task: Add shop sections (clothes/swimwear/weapons/gadgets/eatables/beer) with fixed prices, Google AdSense, new characters (Rani/Mowgli/Daku/Badshah), and jump/kill bonus points.
+
+Work Log:
+- Analyzed 4 uploaded images via VLM CLI (tribal warrior woman, bearded men, branded figurine) to inform character designs.
+- Expanded shop catalog (src/app/api/game/shop/catalog/route.ts) from 15 → 35 items across 9 categories: Weapons (8, incl. K2 Yellow Rifle, Daku's Revolver, Mowgli's Staff, Rani's Twin Daggers), Gadgets (7, incl. Scout Drone, C4, Snare Trap), Costumes (6, incl. Rani's Festival Silks, Badshah's Royal Robes), Swimwear (4, incl. Jungle River Bikini, Emerald One-Piece), Eatables (4, incl. Tiger Roast, Badshah's Curry), Drinks (4, incl. Jungle Brew Beer, Royal Honey Mead, Iced Jungle Lager), Boosters, Materials. All items marked fixed:true with "Fixed Price" label in UI.
+- Updated ShopTab categories to show all 9 sections; added "Fixed Price" indicator under cost.
+- Added Google AdSense: created public/ads.txt ("google.com, pub-8143075550797983, DIRECT, f08c47fec0942fa0"), added AdSense script to layout <head>, built AdBanner component (src/components/game/ad-banner.tsx) with graceful placeholder, placed 2 ad slots on landing page + 1 in player hub.
+- Generated 4 new character images via z-ai CLI: Rani (dancer-warrior), Mowgli (jungle boy), Daku (robber), Badshah (ultimate king on throne).
+- Added RosterSection to landing page with all 4 new characters (cards with portraits, roles, bios, skills, Final Boss badge for Badshah). Updated ENEMIES to include Daku's Bandits and Badshah as the ultimate final boss.
+- Added jump & kill bonus points mechanic: new store fields (totalJumps, totalKills, bonusPoints) + recordRunStats action (+10 pts/jump, +25 pts/kill → bonus gold + XP). Mission Runner now tracks live jumps/kills during run (via refs to avoid stale closure), shows live counters, and displays a bonus breakdown on the reward screen. Profile header shows cumulative Bonus pts chip.
+- Fixed stale-closure bug in finishMission by using jumpsRef/killsRef to read live values.
+
+Stage Summary:
+- All verified via Agent Browser: shop shows 9 categories with beer/bikini/costumes/gadgets + "FIXED PRICE" labels; ads.txt serves correct content; AdBanner placeholders render; landing Roster shows Rani/Mowgli/Daku/Badshah (Final Boss); mission run shows live JUMPS/KILLS counters (e.g. 1 jump, 2 kills) → reward screen shows "Bonus Points — Jumps & Kills" breakdown → profile header accumulates "Bonus 130 pts". Lint clean, no browser errors.

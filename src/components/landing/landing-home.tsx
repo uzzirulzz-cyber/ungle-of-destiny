@@ -31,6 +31,7 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { SectionTitle, GoldDivider } from "@/components/game/badges";
+import { AdBanner } from "@/components/game/ad-banner";
 
 const GENRES = ["Action Adventure", "Open World Survival", "Romance RPG", "Puzzle", "Story Driven"];
 
@@ -56,7 +57,8 @@ const ENEMIES = [
   { name: "Crocodiles", icon: "🐊", desc: "Prehistoric killers lurking in every river crossing. Death rolls in murky water.", threat: "Medium", img: null },
   { name: "Tribal Warriors", icon: "🛡️", desc: "Guardians of the old ways. Masters of spear, trap, and ambush in their homeland.", threat: "High", img: null },
   { name: "Stone Guardian", icon: "🗿", desc: "A colossus of carved stone and moss, awakened to defend the lost city's heart.", threat: "Extreme", img: "/game/stone-guardian.png" },
-  { name: "The Overlord", icon: "👁️", desc: "The final boss — a being wielding the relic's full jungle-technology power. The destiny of all.", threat: "Extreme", img: null },
+  { name: "Daku's Bandits", icon: "🕶️", desc: "Highway robbers who ambush caravans on the river roads. Fast, greedy, and desperate.", threat: "Medium", img: "/game/daku.png" },
+  { name: "Badshah — The Ultimate King", icon: "👑", desc: "His kingdom. His rule. He is the ULTIMATE. The tyrant king wielding the relic's full power. The final gate. The destiny of all.", threat: "Extreme", img: "/game/badshah.png" },
 ];
 
 const TECH_FEATURES = [
@@ -85,12 +87,24 @@ export function LandingHome({ onPlay, onAdmin }: { onPlay: () => void; onAdmin: 
       <Hero onPlay={onPlay} />
       <StorySection />
       <CharactersSection />
+      <RosterSection />
+      <AdSection slot="1111111111" />
       <GameplaySection />
       <EnemiesSection />
       <GallerySection />
+      <AdSection slot="2222222222" />
       <FeaturesSection />
       <FinalCTA onPlay={onPlay} onAdmin={onAdmin} />
     </div>
+  );
+}
+
+/* ----------------------------- AD SECTION ----------------------------- */
+function AdSection({ slot }: { slot: string }) {
+  return (
+    <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+      <AdBanner slot={slot} format="horizontal" className="w-full" />
+    </section>
   );
 }
 
@@ -377,6 +391,131 @@ function CharactersSection() {
                         ))}
                       </div>
                     </div>
+                  </div>
+                </div>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ----------------------------- ROSTER ----------------------------- */
+function RosterSection() {
+  const roster = [
+    {
+      name: "Rani",
+      role: "The Dancer-Warrior",
+      img: "/game/rani.png",
+      tagline: "Grace in motion. Death in dance.",
+      bio: "A temple dancer turned lethal warrior. Rani fights with flowing twin daggers, every strike a step of a killing dance. She joins Ethan's cause seeking revenge against Badshah's tyranny.",
+      skills: [
+        { icon: "🗡️", label: "Twin Daggers" },
+        { icon: "💃", label: "Dance Combat" },
+        { icon: "✨", label: "Charm" },
+        { icon: "🌀", label: "Evasion" },
+      ],
+      accent: "amber",
+    },
+    {
+      name: "Mowgli",
+      role: "The Jungle Boy",
+      img: "/game/mowgli.png",
+      tagline: "Raised by wolves. Speaks with beasts.",
+      bio: "A child of the wild, raised by a wolf pack deep in the jungle. Mowgli knows every trail, every beast, every hidden spring. His wooden staff and wolf companion make him a surprising ally.",
+      skills: [
+        { icon: "🪵", label: "Jungle Staff" },
+        { icon: "🐺", label: "Wolf Ally" },
+        { icon: "🐾", label: "Beast Tongue" },
+        { icon: "🍃", label: "Camouflage" },
+      ],
+      accent: "emerald",
+    },
+    {
+      name: "Daku",
+      role: "The Robber",
+      img: "/game/daku.png",
+      tagline: "Highwayman. Gun-runner. Survivor.",
+      bio: "A notorious jungle bandit who robs caravans along the river roads. Daku is no hero — but he hates Badshah more than he loves gold. His revolver and getaway trucks prove useful… when he's not robbing you.",
+      skills: [
+        { icon: "🔫", label: "Revolver" },
+        { icon: "🚚", label: "Getaway" },
+        { icon: "💰", label: "Loot" },
+        { icon: "🕶️", label: "Intimidate" },
+      ],
+      accent: "amber",
+    },
+    {
+      name: "Badshah",
+      role: "The Ultimate King",
+      img: "/game/badshah.png",
+      tagline: "His kingdom. His rule. He is the ULTIMATE.",
+      bio: "The tyrant king who rules the jungle from his moss-covered throne. Badshah commands mercenaries, ancient guardians, and the relic's corrupt power. To end the jungle's suffering, he must fall. He is the final gate. He is destiny.",
+      skills: [
+        { icon: "👑", label: "Royal Decree" },
+        { icon: "🔫", label: "K2 Yellow Rifle" },
+        { icon: "💎", label: "Relic Power" },
+        { icon: "⚡", label: "Ultimate Wrath" },
+      ],
+      accent: "amber",
+      boss: true,
+    },
+  ];
+
+  return (
+    <section id="roster" className="relative py-20 sm:py-28">
+      <GoldDivider className="mb-20" />
+      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        <SectionTitle
+          eyebrow="The Full Roster"
+          title={<>Allies, rogues, and the <span className="text-amber-400">Ultimate King.</span></>}
+          description="From jungle-raised wolf-boys to dancing warriors and highway robbers — meet everyone who shapes the fate of the jungle."
+          className="mb-12 max-w-3xl"
+        />
+        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+          {roster.map((c, i) => (
+            <motion.div
+              key={c.name}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, margin: "-60px" }}
+              transition={{ duration: 0.5, delay: i * 0.08 }}
+            >
+              <Card className={cn(
+                "group relative h-full overflow-hidden rounded-2xl border bg-card/60 backdrop-blur-sm",
+                c.boss ? "border-amber-500/40" : "border-border hover:border-emerald-500/40",
+              )}>
+                <div className="relative h-64 overflow-hidden">
+                  <img
+                    src={c.img}
+                    alt={c.name}
+                    className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-110"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-card via-card/30 to-transparent" />
+                  {c.boss && (
+                    <span className="absolute right-2 top-2 rounded-full border border-amber-500/50 bg-amber-500/20 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-amber-300">
+                      Final Boss
+                    </span>
+                  )}
+                </div>
+                <div className="p-4">
+                  <span className={cn(
+                    "text-[10px] font-bold uppercase tracking-[0.2em]",
+                    c.accent === "emerald" ? "text-emerald-400" : "text-amber-400",
+                  )}>
+                    {c.role}
+                  </span>
+                  <h3 className="mt-0.5 text-xl font-black">{c.name}</h3>
+                  <p className="mt-0.5 text-xs italic text-muted-foreground">{c.tagline}</p>
+                  <p className="mt-2 text-xs leading-relaxed text-muted-foreground line-clamp-3">{c.bio}</p>
+                  <div className="mt-3 flex flex-wrap gap-1.5">
+                    {c.skills.map((s) => (
+                      <span key={s.label} className="inline-flex items-center gap-1 rounded-md border border-border bg-background/50 px-1.5 py-0.5 text-[10px] font-medium">
+                        <span>{s.icon}</span>{s.label}
+                      </span>
+                    ))}
                   </div>
                 </div>
               </Card>

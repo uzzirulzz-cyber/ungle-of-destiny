@@ -17,8 +17,11 @@ import { ShopItem } from "@/app/api/game/shop/catalog/route";
 const CATS = [
   { id: "all", label: "All" },
   { id: "weapon", label: "Weapons" },
-  { id: "tool", label: "Tools" },
-  { id: "skin", label: "Skins" },
+  { id: "gadget", label: "Gadgets" },
+  { id: "costume", label: "Costumes" },
+  { id: "swimwear", label: "Swimwear" },
+  { id: "eatable", label: "Eatables" },
+  { id: "drink", label: "Drinks" },
   { id: "booster", label: "Boosters" },
   { id: "material", label: "Materials" },
 ] as const;
@@ -206,13 +209,18 @@ export function ShopTab({ onBuyGems }: { onBuyGems: () => void }) {
                     </div>
                   )}
                   <div className="mt-3 flex items-center justify-between">
-                    <span className={cn(
-                      "flex items-center gap-1 text-sm font-black",
-                      item.currency === "gold" ? "text-amber-300" : "text-emerald-300",
-                    )}>
-                      {item.currency === "gold" ? <Coins className="h-3.5 w-3.5" /> : <Gem className="h-3.5 w-3.5" />}
-                      {item.cost.toLocaleString()}
-                    </span>
+                    <div className="flex flex-col gap-0.5">
+                      <span className={cn(
+                        "flex items-center gap-1 text-sm font-black",
+                        item.currency === "gold" ? "text-amber-300" : "text-emerald-300",
+                      )}>
+                        {item.currency === "gold" ? <Coins className="h-3.5 w-3.5" /> : <Gem className="h-3.5 w-3.5" />}
+                        {item.cost.toLocaleString()}
+                      </span>
+                      {item.fixed && (
+                        <span className="text-[9px] font-bold uppercase tracking-wider text-muted-foreground/70">Fixed Price</span>
+                      )}
+                    </div>
                     {owned ? (
                       <Badge variant="outline" className="gap-1 border-emerald-500/40 text-emerald-300">
                         <Check className="h-3 w-3" /> Owned
