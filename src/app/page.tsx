@@ -2,19 +2,21 @@
 
 import { useState, useEffect, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Leaf, Shield, Gamepad2, Menu, X, Circle, Twitter, Youtube, Github } from "lucide-react";
+import { Leaf, Shield, Gamepad2, Menu, X, Circle, Twitter, Youtube, Github, Flame } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { LandingHome } from "@/components/landing/landing-home";
 import { UserPanel } from "@/components/user-panel/user-panel";
 import { AdminPanel } from "@/components/admin-panel/admin-panel";
 import { AdminLogin } from "@/components/admin-panel/admin-login";
+import { LiveMode } from "@/components/live-mode/live-mode";
 import { useAdminAuth } from "@/lib/admin-auth-store";
 
-type Section = "home" | "play" | "admin";
+type Section = "home" | "play" | "admin" | "live";
 
 const NAV: { id: Section; label: string; icon: React.ElementType }[] = [
   { id: "home", label: "Home", icon: Leaf },
+  { id: "live", label: "Live Mode", icon: Flame },
   { id: "play", label: "Player Hub", icon: Gamepad2 },
   { id: "admin", label: "Admin", icon: Shield },
 ];
@@ -164,6 +166,7 @@ export default function Home() {
             transition={{ duration: 0.35, ease: "easeOut" }}
           >
             {section === "home" && <LandingHome onPlay={() => go("play")} onAdmin={() => go("admin")} />}
+            {section === "live" && <LiveMode />}
             {section === "play" && <UserPanel />}
             {section === "admin" && (adminAuthed ? <AdminPanel /> : <AdminLogin />)}
           </motion.div>
