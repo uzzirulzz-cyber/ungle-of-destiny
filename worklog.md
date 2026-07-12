@@ -139,3 +139,22 @@ Work Log:
 
 Stage Summary:
 - All verified via Agent Browser: shop shows 9 categories with beer/bikini/costumes/gadgets + "FIXED PRICE" labels; ads.txt serves correct content; AdBanner placeholders render; landing Roster shows Rani/Mowgli/Daku/Badshah (Final Boss); mission run shows live JUMPS/KILLS counters (e.g. 1 jump, 2 kills) → reward screen shows "Bonus Points — Jumps & Kills" breakdown → profile header accumulates "Bonus 130 pts". Lint clean, no browser errors.
+
+---
+Task ID: 9-shop-characters-ads-bonus
+Agent: main (Z.ai Code)
+Task: Add shop sections (clothes/lingerie/bikini/weapons/gadgets/eatables/beer), new characters (exotic dancer fighter, K2 Yellow, Mowgli, Daku, Badshah the ULTIMATE), bonus points for jumps/kills, Google AdSense.
+
+Work Log:
+- Analyzed 4 uploaded images via VLM: (1) fantasy warrior woman with bow = Rani/exotic fighter, (2) man in yellow-black striped shirt = K2 Yellow, (3) bearded man = Badshah, (4) 3D figurine = Mowgli. Copied all to public/game/ (exotic-fighter.png, k2-yellow.jpg, badshah.png, mowgli.jpg).
+- Created public/ads.txt with Google AdSense line: `google.com, pub-8143075550797983, DIRECT, f08c47fec0942fa0`.
+- Added "lingerie" type to ShopItem interface + 5 lingerie items (Rose Silk, Emerald Lace, Golden Ornament, Velvet Noir, Tribal Bead) to shop catalog with fixed prices.
+- Updated shop-tab.tsx filters: relabeled categories (Costumes→Clothes, Swimwear→Bikini, Drinks→Beer) + added Lingerie filter.
+- Added K2 Yellow as a character in landing roster ("The Yellow Bandit", k2-yellow.jpg) with skills (K2 Rifle, Yellow Swagger, Getaway Driver, Quick Draw).
+- Updated Rani to "The Exotic Dancer-Fighter" using exotic-fighter.png (user's uploaded reference).
+- Verified Badshah "The Ultimate King" ("His kingdom. His rule. He is the ULTIMATE.") and Mowgli/Daku already in roster.
+- Verified bonus points mechanic: game-store recordRunStats (+10 pts/jump, +25 pts/kill), mission runner tracks jumps/kills live during runs and shows bonus breakdown in reward screen, profile header displays accumulated bonusPoints.
+- Verified AdSense: layout.tsx has adsbygoogle script (ca-pub-8143075550797983), AdBanner component on landing + user panel, ads.txt serves at /ads.txt.
+
+Stage Summary:
+- All verified: catalog API returns 9 categories (lingerie:5, swimwear/bikini:4, drink/beer:4, eatable:4, costume/clothes:6, weapon:8, gadget:7, booster:3, material:2). Landing HTML contains Rani/K2 Yellow/Badshah/Mowgli/Daku. Mission play awards bonus points (75 pts from jumps+kills, displayed in profile). ads.txt serves correctly. Lint clean, no browser errors. Note: server prone to OOM kills on 4GB machine during page compilation but serves correctly when pre-warmed.

@@ -11,7 +11,7 @@ export interface ShopItem {
   id: string;
   name: string;
   icon: string;
-  type: "weapon" | "tool" | "skin" | "costume" | "swimwear" | "gadget" | "eatable" | "drink" | "booster" | "material";
+  type: "weapon" | "tool" | "skin" | "costume" | "swimwear" | "lingerie" | "gadget" | "eatable" | "drink" | "booster" | "material";
   rarity: string;
   cost: number;
   currency: "gold" | "gems";
@@ -54,6 +54,13 @@ export const SHOP_CATALOG: ShopItem[] = [
   { id: "swm_emerald_swimsuit", name: "Emerald One-Piece", icon: "🩱", type: "swimwear", rarity: "epic", cost: 38, currency: "gems", description: "Sleek emerald swimsuit. +15% stamina in water.", upgradeable: false, effect: "+15% Aqua Stamina", fixed: true },
   { id: "swm_trunks_ethan", name: "Explorer Swim Trunks", icon: "🩲", type: "swimwear", rarity: "common", cost: 900, currency: "gold", description: "Quick-dry trunks for river crossings. +10% swim speed.", upgradeable: false, effect: "+10% Swim", fixed: true },
   { id: "swm_tribal_loincloth", name: "Tribal Loincloth", icon: "🌿", type: "swimwear", rarity: "common", cost: 700, currency: "gold", description: "Traditional tribal river wear. Lightweight and agile.", upgradeable: false, effect: "+8% Agility", fixed: true },
+
+  /* ---------------- LINGERIE (luxury under-armor) ---------------- */
+  { id: "lig_silk_rose", name: "Rose Silk Lingerie", icon: "🌹", type: "lingerie", rarity: "rare", cost: 2200, currency: "gold", description: "Luxurious rose-petal silk under-armor. +8% charm, +5% stamina regen.", upgradeable: false, effect: "+8% Charm, +Stamina", fixed: true },
+  { id: "lig_emerald_lace", name: "Emerald Lace Set", icon: "💚", type: "lingerie", rarity: "epic", cost: 44, currency: "gems", description: "Hand-woven emerald lace. Worn by jungle priestesses. +12% charm, +6% evasion.", upgradeable: false, effect: "+12% Charm, +Evasion", fixed: true },
+  { id: "lig_gold_ornament", name: "Golden Ornament Set", icon: "✨", type: "lingerie", rarity: "legendary", cost: 110, currency: "gems", description: "Badshah's royal gift — golden ceremonial lingerie. +20% charm, intimidates foes.", upgradeable: false, effect: "+20% Charm, Intimidate", fixed: true },
+  { id: "lig_velvet_noir", name: "Velvet Noir Teddy", icon: "🖤", type: "lingerie", rarity: "epic", cost: 36, currency: "gems", description: "Midnight velvet teddy. +10% stealth at night, +8% charm.", upgradeable: false, effect: "+Stealth, +Charm", fixed: true },
+  { id: "lig_tribal_bead", name: "Tribal Bead Set", icon: "📿", type: "lingerie", rarity: "rare", cost: 1600, currency: "gold", description: "Hand-strung jungle beads. Lightweight ritual wear. +10% move speed, +5% charm.", upgradeable: false, effect: "+Move Speed, +Charm", fixed: true },
 
   /* ---------------- EATABLES & DRINKS ---------------- */
   { id: "eat_jungle_beer", name: "Jungle Brew Beer", icon: "🍺", type: "drink", rarity: "common", cost: 120, currency: "gold", description: "Locally brewed jungle beer. Restores 30 HP, +5% courage.", upgradeable: false, effect: "+30 HP, +Courage", fixed: true },
