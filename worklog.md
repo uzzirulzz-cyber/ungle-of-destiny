@@ -193,3 +193,21 @@ Stage Summary:
 - Verified via catalog API: 12 vice items returned (Badshah Sultan Scimitar, Sultan's Golden Pistol, Jungle Brew Beer, Iced Jungle Lager, Sultan's Vodka, Vodka Shot x3, Jungle Sage Weed, Royal Sultan Kush, Jungle Beer Keg, Sultan's Royal Whisky, Jungle Weed Brownie, Sultan's Vodka Flask).
 - Verified via Agent Browser: "🍹 Badshah Bar" filter button renders, clicking it displays all 12 items with correct names/descriptions/prices.
 - Lint clean, zero browser errors. Server prone to OOM on 4GB machine during page compilation but serves correctly when pre-warmed.
+
+---
+Task ID: 13-live-mode
+Agent: main (Z.ai Code)
+Task: Badshah triggers all characters + enable Game Live Mode with Sultan avatar profile screen.
+
+Work Log:
+- Analyzed 2 uploaded images via VLM: both are Sultan game avatar profile screens (Level 100, Conqueror rank, dragon companion, stats/skills UI). Copied to public/game/sultan-avatar.png and sultan-dragon.png.
+- Built LiveMode component (src/components/live-mode/live-mode.tsx) with 3 views: select / profile / battle.
+- Character select grid: 8 characters (Badshah, Badshah Ω Dragon, Rani, Ethan, Aria, K2 Yellow, Mowgli, Daku) with locked/unlocked states.
+- Badshah "Trigger All Characters" banner with royal decree button — unlocks all locked chars, shows toast "BADSHAH HAS TRIGGERED ALL CHARACTERS".
+- Sultan-style profile screen (matching uploaded reference): left menu (Overview/Loadout/Achievements/Stats/Customize), center portrait with PLAY button, right panel (Profile with Player ID/Guild/Title, Stats bars Power/Defense/Survival/Speed/Luck, Skills grid).
+- Battle screen: LIVE combat mode with animated 7-event battle log, victory rewards (+500 gold, +800 XP, +25 bonus pts).
+- Added "Live Mode" (Flame icon) to main nav in page.tsx, wired into section rendering.
+- Verified via Agent Browser: nav shows Live Mode, character grid renders, Trigger All unlocks all + toast, profile screen shows full Sultan-style UI with PLAY button.
+
+Stage Summary:
+- Pushed to GitHub (commit 133ff91). Lint clean, no browser errors. Full flow verified: Live Mode → Trigger All → select character → profile screen → PLAY → battle → victory. Note: server prone to OOM on 4GB machine during page compilation but serves correctly when pre-warmed.
