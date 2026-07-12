@@ -103,3 +103,21 @@ Work Log:
 
 Stage Summary:
 - Production-ready game portal on single `/` route. All APIs return 200. All 3 panels interactive and data-driven. Sticky footer + responsive. No lint errors, no runtime errors.
+
+---
+Task ID: 8-game-mechanics
+Agent: main (Z.ai Code)
+Task: Add full game mechanics — runnable missions, leveling, shop/upgrades, auto-bot automation, payment checkout.
+
+Work Log:
+- Built Zustand game store (`src/lib/game-store.ts`) with persistence (localStorage) — manages level/xp/xpToNext/gold/gems/health/stamina/energy, completedMissions, activeRuns, ownedItems, bots (deploy/collect/upgrade), with level-up logic (XP overflow → multiple level-ups, vitals refilled on level-up), botAccumulated() computes real-time passive income capped at 8h.
+- Built 7 game API routes: `/api/game/shop/catalog` (15 items: weapons/tools/skins/boosters/materials), `/api/game/shop/buy`, `/api/game/mission/complete` (server-validated rewards by difficulty ±10% variance), `/api/game/bot/deploy|collect|upgrade`, `/api/game/payment` (6 gem packs $0.99-$99.99) + `/api/game/payment/checkout` (simulated card payment → transactionId).
+- Built MissionRunner modal: brief → running (live progress sim with rotating jungle event log, vitals bars) → reward (gold+XP, level-up toast) → claim. Calls POST /api/game/mission/complete, applies rewards via store, shows level-up animation.
+- Built ShopTab: wallet display, category filters + search, 15-item catalog grid with rarity styling, buy with gold/gems, owned-item upgrade section (5 levels with scaling gold costs).
+- Built AutoBotTab: command header (slots/income), deploy dialog (5 bot types: forager/scout/hunter/miner/warlord), bot cards with live accumulation (updates every 2s), collect/upgrade(10 levels)/auto-mission-toggle/remove.
+- Built PaymentModal: 4-phase flow (select packs → checkout card form → processing → success), card formatting, gem grant via store.
+- Refactored UserPanel: ProfileHeader now reads level/XP/gold/gems/health/stamina from store (live updates), MissionsTab uses MissionRunner, added Shop + Auto-Bot tabs + PaymentModal.
+- Fixed React 19 lint rules (no set-state-in-effect, no refs-during-render) by using key-remount pattern + event-handler resets.
+
+Stage Summary:
+- All 5 requested features working + verified via Agent Browser: mission play→complete→reward (gold 18.4K→18.7K, POST 200), shop buy (gold→15.5K, item "Owned", POST 200), bot deploy (gems 320→300, POST 200) + collect (POST 200), payment checkout (gems 300→400, POST 200, transactionId). State persists across reload (Zustand localStorage). Lint clean, zero browser errors.

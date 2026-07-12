@@ -29,6 +29,7 @@ import {
   Route,
   Heart,
   Zap,
+  Check,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -73,6 +74,12 @@ import {
   rarityClass,
   type Rarity,
 } from "@/lib/types";
+import { useGame } from "@/lib/game-store";
+import { ShoppingBag, Bot } from "lucide-react";
+import { MissionRunner, type Mission } from "@/components/user-panel/mission-runner";
+import { ShopTab } from "@/components/user-panel/shop-tab";
+import { AutoBotTab } from "@/components/user-panel/autobot-tab";
+import { PaymentModal } from "@/components/user-panel/payment-modal";
 
 /* ------------------------------------------------------------------ */
 /*  Player identity (hard-coded)                                       */
@@ -97,6 +104,8 @@ const PLAYER = {
 const TABS = [
   { id: "overview", label: "Overview", icon: TrendingUp },
   { id: "missions", label: "Missions", icon: Swords },
+  { id: "shop", label: "Shop", icon: ShoppingBag },
+  { id: "autobot", label: "Auto-Bot", icon: Bot },
   { id: "inventory", label: "Inventory", icon: Package },
   { id: "map", label: "Map", icon: MapIcon },
   { id: "crafting", label: "Crafting", icon: Hammer },
@@ -160,8 +169,21 @@ function StatChip({
   );
 }
 
-function ProfileHeader() {
-  const xpPct = (PLAYER.xp / PLAYER.xpToNext) * 100;
+function ProfileHeader({ onBuyGems }: { onBuyGems: () => void }) {
+  const level = useGame((s) => s.level);
+  const xp = useGame((s) => s.xp);
+  const xpToNext = useGame((s) => s.xpToNext);
+  const gold = useGame((s) => s.gold);
+  const gems = useGame((s) => s.gems);
+  const health = useGame((s) => s.health);
+  const stamina = useGame((s) => s.stamina);
+  const username = useGame((s) => s.username);
+  const avatar = useGame((s) => s.avatar);
+  const rank = useGame((s) => s.rank);
+  const country = useGame((s) => s.country);
+  const playtimeHours = useGame((s) => s.playtimeHours);
+  const joinedAt = useGame((s) => s.joinedAt);
+  const xpPct = (xp / xpToNext) * 100;
   return (
     <Card className={cn(CARD_BASE, "overflow-hidden")}>
       <div className="relative">
@@ -175,27 +197,27 @@ function ProfileHeader() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
             <div className="relative">
               <div className="flex h-24 w-24 items-center justify-center rounded-full emerald-gradient text-5xl shadow-lg shadow-emerald-900/50 ring-2 ring-emerald-400/50">
-                {PLAYER.avatar}
+                {avatar}
                 <span className="absolute inset-0 rounded-full ring-1 ring-inset ring-white/20" />
               </div>
               <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 rounded-full gold-gradient px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-amber-950 shadow">
-                Lv {PLAYER.level}
+                Lv {level}
               </span>
             </div>
             <div className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="font-sans text-2xl font-black tracking-tight text-foreground sm:text-3xl">
-                  {PLAYER.username}
+                  {username}
                 </h1>
                 <Badge className="gold-gradient border-amber-500/40 font-bold text-amber-950">
                   <Star className="mr-1 h-3 w-3" />
-                  Level {PLAYER.level}
+                  Level {level}
                 </Badge>
                 <StatusBadge status="online" label="Online" />
               </div>
               <p className="text-xs text-muted-foreground">
                 Jungle Adventurer · Joined{" "}
-                {new Date(PLAYER.joinedAt).toLocaleDateString("en-US", {
+                {new Date(joinedAt).toLocaleDateString("en-US", {
                   month: "short",
                   day: "numeric",
                   year: "numeric",
@@ -205,10 +227,10 @@ function ProfileHeader() {
               <div className="mt-1 w-full max-w-md">
                 <div className="mb-1 flex items-center justify-between text-[11px]">
                   <span className="font-semibold text-amber-300">
-                    XP {formatNumber(PLAYER.xp)} / {formatNumber(PLAYER.xpToNext)}
+                    XP {formatNumber(xp)} / {formatNumber(xpToNext)}
                   </span>
                   <span className="text-muted-foreground">
-                    {Math.round(xpPct)}% to Lv {PLAYER.level + 1}
+                    {Math.round(xpPct)}% to Lv {level + 1}
                   </span>
                 </div>
                 <Progress
@@ -230,11 +252,11 @@ function ProfileHeader() {
             </Button>
             <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
               <Heart className="h-3.5 w-3.5 text-rose-400" />
-              <span className="font-semibold text-foreground">{PLAYER.health}</span>
+              <span className="font-semibold text-foreground">{health}</span>
               <span>/ 100 HP</span>
               <span className="mx-1">·</span>
               <Zap className="h-3.5 w-3.5 text-amber-300" />
-              <span className="font-semibold text-foreground">{PLAYER.stamina}</span>
+              <span className="font-semibold text-foreground">{stamina}</span>
               <span>/ 100</span>
             </div>
           </div>
@@ -247,31 +269,35 @@ function ProfileHeader() {
           <StatChip
             icon={<Crown className="h-3.5 w-3.5" />}
             label="Rank"
-            value={`#${PLAYER.rank}`}
+            value={`#${rank}`}
             accent="emerald"
           />
           <StatChip
             icon={<Globe className="h-3.5 w-3.5" />}
             label=""
-            value={PLAYER.country}
+            value={country}
           />
           <StatChip
             icon={<Clock className="h-3.5 w-3.5" />}
             label="Played"
-            value={`${PLAYER.playtimeHours}h`}
+            value={`${playtimeHours}h`}
             accent="emerald"
           />
-          <StatChip
-            icon={<Coins className="h-3.5 w-3.5" />}
-            label=""
-            value={`${formatNumber(PLAYER.currency)} gold`}
-          />
-          <StatChip
-            icon={<Gem className="h-3.5 w-3.5" />}
-            label=""
-            value={`${formatNumber(PLAYER.gems)} gems`}
-            accent="emerald"
-          />
+          <button onClick={onBuyGems} className="transition-transform hover:scale-105">
+            <StatChip
+              icon={<Coins className="h-3.5 w-3.5" />}
+              label=""
+              value={`${formatNumber(gold)} gold`}
+            />
+          </button>
+          <button onClick={onBuyGems} className="transition-transform hover:scale-105">
+            <StatChip
+              icon={<Gem className="h-3.5 w-3.5" />}
+              label=""
+              value={`${formatNumber(gems)} gems`}
+              accent="emerald"
+            />
+          </button>
         </div>
       </CardContent>
     </Card>
@@ -558,8 +584,12 @@ function OverviewTab() {
 const MISSION_FILTERS = ["all", "story", "daily", "side", "boss"] as const;
 
 function MissionsTab() {
-  const [missions, setMissions] = useState<any[] | null>(null);
+  const [missions, setMissions] = useState<Mission[] | null>(null);
   const [filter, setFilter] = useState<(typeof MISSION_FILTERS)[number]>("all");
+  const [runnerOpen, setRunnerOpen] = useState(false);
+  const [selected, setSelected] = useState<Mission | null>(null);
+  const completedMissions = useGame((s) => s.completedMissions);
+  const level = useGame((s) => s.level);
 
   useEffect(() => {
     fetch("/api/missions")
@@ -570,6 +600,11 @@ function MissionsTab() {
 
   const filtered =
     missions?.filter((m) => filter === "all" || m.type === filter) ?? [];
+
+  function openMission(m: Mission) {
+    setSelected(m);
+    setRunnerOpen(true);
+  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -598,8 +633,10 @@ function MissionsTab() {
         <GridSkeleton count={6} cols={3} />
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((m: any, i: number) => {
+          {filtered.map((m, i) => {
             const locked = m.status === "locked";
+            const completed = completedMissions.includes(m.id);
+            const tooLow = level < m.recommendedLevel;
             return (
               <motion.div
                 key={m.id}
@@ -610,6 +647,7 @@ function MissionsTab() {
                   CARD_BASE,
                   "flex flex-col gap-3 p-4 transition-shadow hover:shadow-lg hover:shadow-emerald-900/20",
                   locked && "opacity-60",
+                  completed && "border-emerald-500/40",
                 )}
               >
                 <div className="flex items-center justify-between gap-2">
@@ -617,7 +655,15 @@ function MissionsTab() {
                     <MissionTypeBadge type={m.type} />
                     <DifficultyBadge difficulty={m.difficulty} />
                   </div>
-                  {locked && <Lock className="h-4 w-4 text-muted-foreground" />}
+                  {locked ? (
+                    <Lock className="h-4 w-4 text-muted-foreground" />
+                  ) : completed ? (
+                    <Badge variant="outline" className="gap-1 border-emerald-500/40 text-emerald-300">
+                      <Check className="h-3 w-3" /> Done
+                    </Badge>
+                  ) : tooLow ? (
+                    <Badge variant="outline" className="border-rose-500/40 text-rose-300">⚠ Lv {m.recommendedLevel}</Badge>
+                  ) : null}
                 </div>
                 <div>
                   <p className="font-bold text-foreground">{m.name}</p>
@@ -636,11 +682,11 @@ function MissionsTab() {
                   </span>
                 </div>
                 <Progress
-                  value={m.progress}
+                  value={completed ? 100 : m.progress}
                   className="h-1.5"
                 />
                 <div className="flex items-center justify-between text-[11px]">
-                  <span className="text-muted-foreground">{m.progress}%</span>
+                  <span className="text-muted-foreground">{completed ? "100%" : `${m.progress}%`}</span>
                   <div className="flex items-center gap-2">
                     <span className="inline-flex items-center gap-1 text-amber-300">
                       <Coins className="h-3 w-3" />
@@ -655,25 +701,20 @@ function MissionsTab() {
                   size="sm"
                   variant={locked ? "outline" : "default"}
                   disabled={locked}
-                  onClick={() =>
-                    locked
-                      ? undefined
-                      : toast.success(`Tracking: ${m.name}`, {
-                          description: `📍 ${m.location} · Lv ${m.recommendedLevel}+`,
-                        })
-                  }
+                  onClick={() => locked ? undefined : openMission(m)}
                   className={cn(
                     !locked &&
                       "emerald-gradient border-emerald-500/40 text-emerald-950 hover:opacity-90",
                   )}
                 >
-                  {locked ? "Locked" : m.status === "completed" ? "Replay" : "Track"}
+                  {locked ? "Locked" : completed ? "Replay Mission" : "Play Mission"}
                 </Button>
               </motion.div>
             );
           })}
         </div>
       )}
+      <MissionRunner key={selected?.id || "none"} mission={selected} open={runnerOpen} onOpenChange={setRunnerOpen} />
     </div>
   );
 }
@@ -1527,6 +1568,7 @@ function ChatTab() {
 
 export function UserPanel() {
   const [tab, setTab] = useState<TabId>("overview");
+  const [payOpen, setPayOpen] = useState(false);
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <motion.div
@@ -1534,7 +1576,7 @@ export function UserPanel() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35 }}
       >
-        <ProfileHeader />
+        <ProfileHeader onBuyGems={() => setPayOpen(true)} />
       </motion.div>
 
       <Tabs value={tab} onValueChange={(v) => setTab(v as TabId)} className="mt-6">
@@ -1562,6 +1604,12 @@ export function UserPanel() {
         <TabsContent value="missions" className="mt-6">
           <MissionsTab />
         </TabsContent>
+        <TabsContent value="shop" className="mt-6">
+          <ShopTab onBuyGems={() => setPayOpen(true)} />
+        </TabsContent>
+        <TabsContent value="autobot" className="mt-6">
+          <AutoBotTab />
+        </TabsContent>
         <TabsContent value="inventory" className="mt-6">
           <InventoryTab />
         </TabsContent>
@@ -1581,6 +1629,8 @@ export function UserPanel() {
           <ChatTab />
         </TabsContent>
       </Tabs>
+
+      <PaymentModal open={payOpen} onOpenChange={setPayOpen} />
     </div>
   );
 }
