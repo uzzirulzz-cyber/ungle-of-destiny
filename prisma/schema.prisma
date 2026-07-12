@@ -1,0 +1,143 @@
+// Jungle of Destiny - Game Portal Database Schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Player {
+  id            String   @id @default(cuid())
+  username      String   @unique
+  email         String   @unique
+  level         Int      @default(1)
+  xp            Int      @default(0)
+  rank          Int      @default(0)
+  totalScore    Int      @default(0)
+  currency      Int      @default(0)
+  playtimeHours Float    @default(0)
+  country       String   @default("Unknown")
+  status        String   @default("active") // active | banned | suspended
+  avatar        String   @default("🧭")
+  joinedAt      DateTime @default(now())
+  lastActive    DateTime @default(now())
+  isFriend      Boolean  @default(false)
+  online        Boolean  @default(false)
+}
+
+model Mission {
+  id               String   @id @default(cuid())
+  name             String
+  description      String
+  type             String   @default("story") // story | daily | side | boss
+  difficulty       String   @default("normal") // easy | normal | hard | extreme
+  status           String   @default("active") // active | completed | locked
+  progress         Int      @default(0)
+  recommendedLevel Int      @default(1)
+  rewardCurrency   Int      @default(0)
+  rewardXp         Int      @default(0)
+  location         String   @default("Unknown")
+  createdAt        DateTime @default(now())
+}
+
+model InventoryItem {
+  id          String   @id @default(cuid())
+  name        String
+  type        String   @default("material") // weapon | tool | material | consumable | skin
+  rarity      String   @default("common") // common | rare | epic | legendary
+  quantity    Int      @default(1)
+  icon        String   @default("📦")
+  description String   @default("")
+  value       Int      @default(0)
+  equipped    Boolean  @default(false)
+}
+
+model Achievement {
+  id         String   @id @default(cuid())
+  name       String
+  description String
+  category   String   @default("combat") // combat | exploration | collection | social
+  rarity     String   @default("common")
+  unlocked   Boolean  @default(false)
+  progress   Int      @default(0)
+  total      Int      @default(1)
+  xpReward   Int      @default(100)
+  unlockedAt DateTime?
+}
+
+model ChatMessage {
+  id        String   @id @default(cuid())
+  playerName String
+  avatar    String   @default("🧭")
+  message   String
+  channel   String   @default("global") // global | team | trade
+  timestamp DateTime @default(now())
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  type      String   @default("global") // global | event | maintenance | push
+  status    String   @default("active") // active | draft | scheduled
+  createdAt DateTime @default(now())
+}
+
+model CraftingRecipe {
+  id          String   @id @default(cuid())
+  name        String
+  output      String
+  outputIcon  String   @default("🔧")
+  category    String   @default("weapon") // weapon | tool | consumable | material
+  ingredients String   @default("") // JSON string of ingredients
+  craftTime   Int      @default(60) // seconds
+  rarity      String   @default("common")
+  unlocked    Boolean  @default(true)
+}
+
+model Transaction {
+  id          String   @id @default(cuid())
+  playerId    String
+  playerName  String
+  type        String   @default("purchase") // purchase | refund | reward | promo
+  item        String
+  amount      Int      @default(0)
+  currency    String   @default("gold") // gold | gem
+  status      String   @default("completed") // completed | pending | failed
+  createdAt   DateTime @default(now())
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  action    String
+  actor     String   @default("admin")
+  target    String   @default("")
+  detail    String   @default("")
+  severity  String   @default("info") // info | warning | critical
+  ipAddress String   @default("0.0.0.0")
+  timestamp DateTime @default(now())
+}
+
+model ServerStatus {
+  id        String   @id @default(cuid())
+  name      String
+  region    String
+  status    String   @default("online") // online | degraded | offline
+  players   Int      @default(0)
+  capacity  Int      @default(1000)
+  latency   Int      @default(0)
+  updatedAt DateTime @default(now())
+}
+
+model BugReport {
+  id        String   @id @default(cuid())
+  title     String
+  reporter  String
+  severity  String   @default("low") // low | medium | high | critical
+  status    String   @default("open") // open | in_progress | resolved
+  category  String   @default("gameplay")
+  createdAt DateTime @default(now())
+}

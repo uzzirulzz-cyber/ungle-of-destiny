@@ -1,0 +1,105 @@
+# Jungle of Destiny — Worklog
+
+Project: A cinematic action-adventure survival RPG game portal web app.
+Single-page app (`/`) with three switchable sections: Landing, Player Hub (User Panel), Admin Panel.
+
+## Tech Stack
+- Next.js 16 (App Router) + TypeScript + Tailwind CSS 4 + shadcn/ui
+- Prisma (SQLite) — seeded with players, missions, inventory, achievements, chat, announcements, recipes, transactions, audit logs, servers, bugs
+- Recharts for analytics, Framer Motion for animation, Lucide icons
+- AI-generated game art in `/public/game/`
+
+## Theme
+Dark cinematic jungle theme: deep green-black background, emerald primary, amber/gold accent.
+Forced dark mode (`<html class="dark">`). See `src/app/globals.css`.
+
+## API Routes (all under /api)
+- `/api/stats` — admin dashboard totals + analytics series (dau, sessions, retention, crashes) + distributions
+- `/api/players` — GET (search/filter), PATCH (ban/suspend/activate/reset_password, writes audit log)
+- `/api/missions` — GET mission list
+- `/api/inventory` — GET inventory + achievements + crafting recipes
+- `/api/leaderboard` — GET ranked players
+- `/api/chat` — GET messages, POST new message
+- `/api/admin` — GET announcements + transactions + auditLogs + servers + bugs
+
+## DB Models
+Player, Mission, InventoryItem, Achievement, ChatMessage, Announcement, CraftingRecipe, Transaction, AuditLog, ServerStatus, BugReport
+
+## Shared helpers (`src/lib/types.ts`)
+Rarity/difficulty/status label & style maps, `timeAgo`, `formatNumber`, `rarityClass`.
+
+---
+Task ID: 6-user-panel
+Agent: full-stack-developer
+Task: Build the Player Hub (User Panel) for "Jungle of Destiny" — a `"use client"` component `UserPanel()` rendered inside the main page shell, providing a profile header plus 8 data-driven tabs (Overview, Missions, Inventory, Map, Crafting, Leaderboard, Friends, Chat) for the hard-coded player "EthanPrime".
+
+### Work Log
+1. Read `/home/z/my-project/worklog.md` to absorb project context (theme, API routes, DB models, shared helpers).
+2. Inspected `src/lib/types.ts` (rarity/difficulty/status maps, `timeAgo`, `formatNumber`, `rarityClass`), `src/components/game/badges.tsx` (`RarityBadge`, `DifficultyBadge`, `MissionTypeBadge`, `StatusBadge`, `GoldDivider`, `SectionTitle`), all relevant API route handlers (`/api/missions`, `/api/inventory`, `/api/chat`, `/api/players`, `/api/leaderboard`), the Prisma schema, and the seed script to learn exact field names and data shapes.
+3. Reviewed `src/app/page.tsx` to confirm the page shell already provides top nav, footer, and ambient background — so `UserPanel` only renders its own content (no `<html>`/`<body>`/footer).
+4. Verified the Sonner `Toaster` is already mounted in `src/app/layout.tsx`, so `toast.success`/`toast.error` work out of the box.
+5. Generated a jungle treasure-map image to `/public/game/map.png` (1344×768) using the `z-ai image` CLI with a parchment/cartography prompt — required for the Map tab.
+6. Wrote `/home/z/my-project/src/components/user-panel/user-panel.tsx` (single file, ~900 lines) replacing the stub:
+   - Hard-coded `PLAYER` constant (EthanPrime, Lv 14, etc.).
+   - `ProfileHeader` — emerald-gradient avatar ring, level badge, gold XP `Progress` bar (indicator overridden to amber gradient via `[&_[data-slot=progress-indicator]]`), stat chips (Rank, Country, Playtime, Gold, Gems), HP/Stamina, "Continue Game" button (toast on click).
+   - Horizontally scrollable `TabsList` (icon-only on mobile, icon+label on `sm+`) with 8 tabs.
+   - **Overview** — Story Progress timeline (fetches `/api/missions`, filters `type==="story"`, vertical line with completed/active/locked nodes), Recent Achievements (fetches `/api/inventory` → `achievements`, shows unlocked with rarity glow + `timeAgo`), Daily Streak mini card (7-day flame), and a 6-tile Player Stats grid.
+   - **Missions** — fetches `/api/missions`, client-side filter row (All/Story/Daily/Side/Boss), cards with `MissionTypeBadge` + `DifficultyBadge`, location 📍, recommended level, reward chips (gold + xp), `Progress` bar, locked dimmed with 🔒, Track/Replay buttons with toast.
+   - **Inventory** — fetches `/api/inventory` → `inventory`, filter row (All/Weapons/Tools/Materials/Consumables/Skins), responsive 2/3/4-col grid of item cards with rarity-tinted icon backgrounds, `RarityBadge`, type chip, quantity, value, description, "Equipped" amber ribbon, total inventory value chip at top.
+   - **Map** — large `/game/map.png` image inside an emerald/amber parchment frame, 5 absolutely-positioned pulsing location markers (Crash Site, Guardian Camp, Temple of Whispers, Mercenary Ridge, Sacred Falls), legend card, Fast Travel `Select` (toasts on selection), tip card.
+   - **Crafting** — fetches `/api/inventory` → `recipes`, grid of recipe cards with output icon/name, `RarityBadge`, category chip, parsed `ingredients` JSON, formatted craft time (`formatCraftTime` helper), Craft button (disabled + 🔒 when `unlocked===false`) that toasts `toast.success`.
+   - **Leaderboard** — fetches `/api/leaderboard`, styled `Table` with sticky header, columns Rank (🥇🥈🥉 for top 3), Player (avatar + username, EthanPrime row highlighted emerald with "(you)"), Country, Level, Score (`formatNumber`), Playtime, Status (online dot), `max-h-[28rem] overflow-y-auto`, gold/silver/bronze row styling for top 3.
+   - **Friends** — fetches `/api/players` (no filter), filters `isFriend === true` for friend cards (avatar, online dot, level, last-active via `timeAgo`, Message/Remove buttons with toast), summary stat cards (Friends/Online/Suggested counts), and a "Suggested Players" section (non-friend, online) with Add Friend buttons that toast.
+   - **Chat** — fetches `/api/chat` → `messages`, channel filter tabs (Global/Team/Trade filtering by `channel`), scrollable message area (`max-h-[28rem]`, auto-scrolls to bottom via `useRef` + `useEffect` on `[messages, channel]`), EthanPrime's bubbles emerald-tinted, input + Send button (Enter to send), POSTs to `/api/chat` with `{ playerName, avatar, message, channel }`, appends returned message to state, refetches on mount, fake "1,247 online now" indicator, 280-char limit with counter.
+   - Consistent visual style: `rounded-xl border border-border bg-card/60 backdrop-blur-sm` cards, `text-amber-400` gold accents, `text-emerald-300/400` jungle accents, `GoldDivider`, subtle `motion` fade-up entrances with staggered delays, `Skeleton` loading states, mobile-first responsive grids.
+7. Ran `bunx eslint src/components/user-panel/user-panel.tsx` → **EXIT 0** (no lint errors in the file). The only `bun run lint` failure is in `src/components/admin-panel/admin-panel.tsx` (another agent's `set-state-in-effect` issue), not in my file.
+8. Verified the dev server recompiles cleanly (`✓ Compiled in ...`) and `GET /` returns HTTP 200 after the new file was written. The stale "Module not found" log entries are from when the file was still the stub.
+
+### Stage Summary
+The Player Hub is fully implemented in a single self-contained file `src/components/user-panel/user-panel.tsx`. It exports `UserPanel()` (no props), renders only its own content (the page shell provides nav/footer/ambient bg), and delivers all 8 tabs as specified. Every tab fetches real data from the existing API routes (`/api/missions`, `/api/inventory`, `/api/leaderboard`, `/api/players`, `/api/chat`), the Chat tab performs a real POST and appends the returned message, and all interactive buttons fire `sonner` toasts. The implementation reuses the shared `badges.tsx` components and `lib/types.ts` helpers, follows the dark cinematic jungle theme with emerald/amber accents, is mobile-first responsive with horizontally scrollable tabs and adaptive grids, and passes ESLint cleanly. A new AI-generated jungle map image was added at `/public/game/map.png` for the Map tab.
+
+---
+Task ID: 7-admin-panel
+Agent: full-stack-developer
+Task: Build the Admin Panel for "Jungle of Destiny" — a `"use client"` component `AdminPanel()` rendered inside the main page shell, providing a responsive two-pane admin console (sticky sidebar on lg, horizontal tab bar on mobile) with 7 sections: Dashboard, Users, Content, Economy, Analytics, Notifications, Security.
+
+### Work Log
+1. Read `/home/z/my-project/worklog.md` for project context (theme, API routes, DB models, shared helpers) and the previous Task 6 worklog entry to align on visual conventions used by the User Panel agent.
+2. Inspected `src/lib/types.ts` (STATUS_STYLE, timeAgo, formatNumber, rarity/difficulty/mission-type maps) and `src/components/game/badges.tsx` (StatusBadge, DifficultyBadge, MissionTypeBadge, SectionTitle, GoldDivider) to confirm exact prop signatures.
+3. Read all relevant shadcn/ui primitives (Card, Table, Select, DropdownMenu, Progress, Skeleton, Input, Textarea, Label, Separator, Button, Badge) to use their actual prop APIs and class-merge behavior (`cn` via tailwind-merge — so `py-4` overrides Card's default `py-6`).
+4. Verified the API response shapes by reading `src/app/api/{stats,players,missions,admin}/route.ts` — confirmed keys: `totals` (players/activePlayers/newThisMonth/revenue/onlineServers/totalServers/openBugs), `series` (dau/sessions/retention/crashes), `distributions` (region/level), `servers`, `players`, `missions`, `transactions`, `auditLogs`, `bugs`, `announcements`. Also confirmed PATCH `/api/players` accepts `{id,status}` for ban/suspend/activate and `{id,action:"reset_password"}` for password reset, and writes an audit log.
+5. Cross-referenced `prisma/schema.prisma` field names (Player.username/email/level/totalScore/playtimeHours/country/status/avatar/lastActive, Mission.name/type/difficulty/status/recommendedLevel/rewardCurrency/rewardXp/location, Transaction.playerName/type/item/amount/currency/status/createdAt, AuditLog.action/actor/target/detail/severity/ipAddress/timestamp, ServerStatus.name/region/status/players/capacity/latency, BugReport.title/reporter/category/severity/status/createdAt, Announcement.title/content/type/status/createdAt) so every table column maps to real DB data.
+6. Wrote `/home/z/my-project/src/components/admin-panel/admin-panel.tsx` (single file, ~1,500 lines) replacing the stub:
+   - `AdminPanel()` — header (SectionTitle + "Live · Operations" pill), responsive two-pane layout (sticky 240px sidebar `hidden lg:block` with 7 nav buttons + admin profile chip showing "admin_marcus / Super Admin" with 🛡️ avatar and Crown icon; horizontal scrollable tab bar `-mx-4 overflow-x-auto px-4` on mobile), `AnimatePresence` section transitions via framer-motion.
+   - **Dashboard** — fetches `/api/stats` + `/api/admin` in parallel; 6 stat cards (Total Players/Active Now/New This Month/Revenue/Online Servers/Open Bugs) each with tinted icon square, big number, delta subtext with TrendingUp/Down; DAU AreaChart (emerald gradient fill) + Server Status list with `ServerRow` (StatusBadge + Progress + capacity + latency, amber indicator override for degraded/offline); Recent Transactions mini table (5 latest) + Latest Bug Reports list (5 latest with severity + status badges).
+   - **Users** — debounced search Input (250ms) + status Select (all/active/suspended/banned) + Refresh button; full Table inside `max-h-[32rem] overflow-y-auto` with sticky header; columns Player (avatar emoji + username + email), Level, Country, Score, Playtime, Status, Last Active, Actions; DropdownMenu actions: Suspend/Ban/Activate (PATCH `{id,status}` + refetch + toast.success), Reset Password (PATCH `{id,action:"reset_password"}` + toast), Grant Reward (toast); separate fetch for unfiltered total to show "Showing X of Y players"; loading skeletons per row.
+   - **Content** — missions Table (name, MissionTypeBadge, DifficultyBadge, StatusBadge, rec level, rewards 🪙/✨, location, Edit button → toast.info "Coming soon", "New Mission" button → toast.success) in `max-h-96 overflow-y-auto`; plus a 6-card grid for Maps/Characters/Weapons/Skins/Events/Rewards each with lucide icon, count, and Manage button that toasts.
+   - **Economy** — 4 stat cards (Total Revenue $, Gold Circulating, Gem Sales, Refunds computed from `/api/admin` transactions); scrollable transactions Table with TxTypeBadge (purchase/refund/reward/promo colors), amount with 💎/🪙 icon, StatusBadge, timeAgo; Promotional Codes panel: form (code input auto-uppercase, reward input, max-uses number input, Create Code button → toast.success) + 3 example codes (JUNGLE2024, WELCOME50, SUMMERX2) with use counts.
+   - **Analytics** — fetches `/api/stats`; 6 recharts cards in a `md:grid-cols-2` grid: DAU AreaChart (emerald with gradient), Avg Session Duration LineChart (amber, no dots), Retention Rate BarChart (teal), Crash Reports BarChart (terracotta), Region Distribution PieChart (5-color palette with inner radius + custom legend), Level Distribution horizontal BarChart (purple, layout="vertical"); all with `ResponsiveContainer height={220}`, custom `ChartTooltip`, "Last 14 days" badge in header; uses oklch color tokens directly (C_EMERALD/AMBER/TEAL/TERRACOTTA/PURPLE) matching globals.css.
+   - **Notifications** — Create Announcement form (title Input, type Select global/event/maintenance/push, content Textarea, Publish button → toast.success + clears form, Clear button); refreshable list of announcement cards with type MiniBadge (color-coded), StatusBadge, title/content, `timeAgo` timestamp, Edit/Delete buttons that toast.
+   - **Security** — Audit Logs scrollable Table (action monospace, actor, target, detail truncated, severity MiniBadge, IP monospace, timeAgo) in `max-h-96`; Server Monitoring grid (reuses `ServerRow`, 2-col on sm+); Bug Reports Table (title, reporter, category, severity badge, status badge, date); Admin Roles card (admin_marcus/Super Admin, admin_sara/Moderator, admin_lee/Content Manager with Crown/Shield/Package icons); Login History mini list (3 entries with IP + location + time).
+7. Built small reusable atoms: `StatCard` (icon square + label + big number + delta), `ChartCard` (title/subtitle + children), `ChartTooltip` (custom recharts tooltip), `ServerRow` (status badge + name + region + progress + capacity + latency), `MiniBadge` (generic colored pill), `badgeClass` helper for severity/type lookups.
+8. Adhered to the visual style guide: `rounded-xl border-border bg-card/60 backdrop-blur-sm` cards, `text-xs uppercase tracking-wider text-muted-foreground` table headers, semantic tokens (`text-foreground`, `text-muted-foreground`, `bg-card`, `border-border`), `text-amber-400`/`text-amber-300` for revenue/gold, `text-emerald-300/400` for positive deltas, `text-rose-300/400` for destructive; no indigo/blue used anywhere.
+9. Ran `bun run lint` — initial pass surfaced one `react-hooks/set-state-in-effect` error in `NotificationsSection` (the `load()` useCallback synchronously called `setLoading(true)` inside `useEffect`). Refactored to inline the initial fetch in the effect body with an `alive` flag, and extracted a plain `load()` function (no useCallback) for the Refresh button. Re-ran `bun run lint` — **EXIT 0**, no errors.
+10. Verified the dev server log shows `✓ Compiled in 163ms` followed by `GET / 200 in 289ms` after the edits — the admin panel renders successfully with no runtime errors.
+
+### Stage Summary
+The Admin Panel is fully implemented in a single self-contained file `src/components/admin-panel/admin-panel.tsx` (~1,500 lines). It exports `AdminPanel()` (no props), renders only its own content (the page shell provides nav/footer/ambient bg), and delivers all 7 sections as specified. Every section fetches real data from the existing API routes (`/api/stats`, `/api/players`, `/api/missions`, `/api/admin`) and renders it with shadcn/ui tables/cards and recharts visualizations. The Users section's Suspend/Ban/Activate actions actually PATCH `/api/players` with `{id,status}` and refetch the list; Reset Password PATCHes `{id,action:"reset_password"}`; all other create/edit/delete/manage actions fire `sonner` toasts. The component is responsive (sticky 240px sidebar on lg, horizontal scrollable tab bar on mobile), uses the dark cinematic jungle theme tokens, and matches the visual style guide exactly. No new dependencies were added — all imports resolve to the existing shadcn/ui set, lucide-react, recharts, framer-motion, sonner, and the shared game badges/helpers. `bun run lint` passes cleanly.
+
+---
+Task ID: 0-main
+Agent: main (Z.ai Code)
+Task: Build complete Jungle of Destiny game portal — landing, player hub, admin panel; verify end-to-end.
+
+Work Log:
+- Designed jungle cinematic dark theme (emerald primary, amber accent) in globals.css with forced dark mode.
+- Wrote Prisma schema (11 models) + seed script with 36 players, 10 missions, 14 inventory items, 12 achievements, 8 chat msgs, 5 announcements, 6 recipes, 10 transactions, 8 audit logs, 8 servers, 7 bugs. Pushed schema + seeded DB.
+- Built 7 API routes: /api/stats (dashboard + analytics series), /api/players (GET search/filter + PATCH ban/suspend/activate/reset_password with audit log), /api/missions, /api/inventory (items+achievements+recipes), /api/leaderboard, /api/chat (GET+POST), /api/admin (announcements+transactions+auditLogs+servers+bugs).
+- Built page shell (page.tsx): sticky cinematic nav with 3 sections (Home/Player Hub/Admin), ambient background glows, framer-motion section transitions, sticky footer.
+- Built Landing page myself (landing-home.tsx): parallax hero with hero-jungle.png, story beats + relic showcase, Ethan & Aria character cards, 12 gameplay features, 7 enemies, image gallery, 8 tech features, final CTA.
+- Delegated User Panel + Admin Panel to two parallel full-stack-developer subagents (Task IDs 6-user-panel, 7-admin-panel) — both completed successfully.
+- Generated 9 AI game images via z-ai CLI (hero-jungle, ethan, aria, temple, waterfall, snake-boss, stone-guardian, mercenary, relic, map) after debugging size constraints and socket errors.
+- Verified with Agent Browser: landing renders all sections + images load; Player Hub 8 tabs fetch real data; Chat POST works (message appears); Admin dashboard stats + 6 recharts charts + server status render; Users search filters; Ban action PATCHes /api/players 200 + writes AuditLog INSERT + toast + status flips to BANNED; mobile hamburger menu; zero console errors; `bun run lint` clean.
+
+Stage Summary:
+- Production-ready game portal on single `/` route. All APIs return 200. All 3 panels interactive and data-driven. Sticky footer + responsive. No lint errors, no runtime errors.
