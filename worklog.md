@@ -211,3 +211,22 @@ Work Log:
 
 Stage Summary:
 - Pushed to GitHub (commit 133ff91). Lint clean, no browser errors. Full flow verified: Live Mode → Trigger All → select character → profile screen → PLAY → battle → victory. Note: server prone to OOM on 4GB machine during page compilation but serves correctly when pre-warmed.
+
+---
+Task ID: 14-mongodb-migration
+Agent: main (Z.ai Code)
+Task: Connect app to MongoDB Atlas (mongodb+srv://max11:...@playbeat.umqpdyx.mongodb.net).
+
+Work Log:
+- Updated .env with MongoDB Atlas connection string (database: jungle_of_destiny). .env remains gitignored.
+- Changed Prisma schema provider from "sqlite" to "mongodb".
+- Added @map("_id") annotation to all 11 model ID fields (required by MongoDB connector).
+- Discovered shell env var DATABASE_URL was cached to old SQLite URL — overrode by exporting correct URL before prisma commands.
+- Ran prisma generate + db push: created 11 collections + unique indexes (Player.username, Player.email) on MongoDB Atlas.
+- Re-seeded MongoDB: 36 players, 10 missions, 14 inventory items, 12 achievements, 8 chat messages, 5 announcements, 6 recipes, 10 transactions, 8 audit logs, 8 servers, 7 bug reports.
+- Updated .env.example with MongoDB connection string format.
+- Verified all APIs read/write MongoDB: leaderboard (32 active players), missions (10), stats (36 players, 6/8 servers online), chat POST (message persisted to MongoDB).
+- Dev log confirms MongoDB aggregation pipelines are being used (e.g., db.Player.aggregate for leaderboard).
+
+Stage Summary:
+- Pushed to GitHub (commit efc1078). Database fully migrated from SQLite to MongoDB Atlas. All 11 collections live and seeded. All APIs verified working with MongoDB. Credentials stay in .env (gitignored). .env.example documents MongoDB format for cloners. Lint clean.
