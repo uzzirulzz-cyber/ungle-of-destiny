@@ -230,3 +230,19 @@ Work Log:
 
 Stage Summary:
 - Pushed to GitHub (commit efc1078). Database fully migrated from SQLite to MongoDB Atlas. All 11 collections live and seeded. All APIs verified working with MongoDB. Credentials stay in .env (gitignored). .env.example documents MongoDB format for cloners. Lint clean.
+
+---
+Task ID: 15-seed-trailer-complete
+Agent: main (Z.ai Code)
+Task: Re-seed MongoDB, enable game trailer video, complete all sections.
+
+Work Log:
+- Re-seeded MongoDB Atlas (jungle_of_destiny database): 36 players, 10 missions, 14 inventory items, 12 achievements, 8 chat messages, 5 announcements, 6 crafting recipes, 10 transactions, 8 audit logs, 8 server statuses, 7 bug reports.
+- Generated cinematic trailer video via z-ai video API (cogvideox-3, 5s speed mode). Task ID: 20260713113810b0fba24b8c7c453c. Downloaded 12.3MB MP4 to public/game/trailer.mp4.
+- TrailerModal now plays the real AI-generated video (HEAD checks /game/trailer.mp4 → 200, 12.3MB). Cinematic slideshow fallback remains for edge cases.
+- Verified via curl: /api/stats returns 36 players / 12 active / 6/8 servers / $36 revenue / 5 bugs from MongoDB. /game/trailer.mp4 serves 200 (12.3MB). /api/admin/login validates admin/123playbeat.
+- All 4 sections complete: Home (landing with trailer), Live Mode (character select + Sultan profile + battle), Player Hub (10 tabs), Admin (login-gated, 7 sections).
+- Lint clean. Pushed to GitHub (commit 7fb7dfa).
+
+Stage Summary:
+- MongoDB Atlas fully seeded and operational. Trailer video generated and playable. All sections verified. Note: dev server prone to OOM on 4GB sandbox during route compilation — Preview Panel has more memory and works correctly.
