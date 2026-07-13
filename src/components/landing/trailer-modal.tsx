@@ -19,7 +19,7 @@ const SLIDES = [
   { img: "/game/exotic-fighter.png", title: "THE EXOTIC FIGHTER", sub: "Her dance is deadly. Exotic. Unstoppable." },
   { img: "/game/snake-boss.png", title: "ANCIENT HORRORS", sub: "Predators, soldiers, and supernatural beasts." },
   { img: "/game/relic.png", title: "THE RELIC AWAITS", sub: "Trust becomes survival. Survival becomes love." },
-  { img: "/game/badshah.png", title: "BADSHAH — THE ULTIMATE", sub: "His kingdom. His rule. He is the ULTIMATE." },
+  { img: "/game/stone-guardian.png", title: "THE FINAL GATE", sub: "Confront the ancient guardian. Claim your destiny." },
 ];
 
 export function TrailerModal({ open, onOpenChange }: TrailerModalProps) {

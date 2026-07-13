@@ -15,7 +15,7 @@ import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 
 /* ------------------------------------------------------------------ */
-/*  Character roster — Badshah/Sultan triggers (unlocks) all          */
+/*  Character roster — "Unlock All" triggers (unlocks) all             */
 /* ------------------------------------------------------------------ */
 
 interface LiveChar {
@@ -33,49 +33,9 @@ interface LiveChar {
   skills: { icon: string; name: string }[];
   accent: "amber" | "emerald" | "rose" | "sky";
   locked: boolean;
-  unlockBy: string;
 }
 
 const ROSTER: LiveChar[] = [
-  {
-    id: "badshah", name: "Badshah", role: "The Sultan · Ultimate King",
-    img: "/game/sultan-avatar.png", level: 100, maxLevel: true,
-    rank: "CONQUEROR", guild: "ROYAL BLOOD", title: "The Conqueror", playerId: "SULTAN_01",
-    stats: { power: 98, defense: 94, survival: 92, speed: 90, luck: 88 },
-    skills: [
-      { icon: "👑", name: "Royal Decree" },
-      { icon: "⚔️", name: "Sultan Scimitar" },
-      { icon: "🐲", name: "Dragon Wrath" },
-      { icon: "💎", name: "Relic Power" },
-    ],
-    accent: "amber", locked: false, unlockBy: "self",
-  },
-  {
-    id: "badshah_dragon", name: "Badshah Ω", role: "The Dragon Sultan",
-    img: "/game/sultan-dragon.png", level: 100, maxLevel: true,
-    rank: "DRAGON LORD", guild: "ROYAL BLOOD", title: "The Ultimate", playerId: "SULTAN_Ω",
-    stats: { power: 100, defense: 98, survival: 96, speed: 85, luck: 90 },
-    skills: [
-      { icon: "🐉", name: "Dragon Form" },
-      { icon: "🔥", name: "Inferno" },
-      { icon: "⚡", name: "Storm Call" },
-      { icon: "👑", name: "Apex Rule" },
-    ],
-    accent: "rose", locked: false, unlockBy: "badshah",
-  },
-  {
-    id: "rani", name: "Rani", role: "The Exotic Dancer-Fighter",
-    img: "/game/exotic-fighter.png", level: 78, maxLevel: false,
-    rank: "Blade Dancer", guild: "Temple Guard", title: "The Exotic", playerId: "RANI_77",
-    stats: { power: 82, defense: 68, survival: 74, speed: 95, luck: 80 },
-    skills: [
-      { icon: "🗡️", name: "Twin Daggers" },
-      { icon: "💃", name: "Exotic Dance" },
-      { icon: "✨", name: "Charm" },
-      { icon: "🌀", name: "Evasion" },
-    ],
-    accent: "amber", locked: true, unlockBy: "badshah",
-  },
   {
     id: "ethan", name: "Ethan", role: "The Adventurer",
     img: "/game/ethan.png", level: 84, maxLevel: false,
@@ -87,7 +47,7 @@ const ROSTER: LiveChar[] = [
       { icon: "🧗", name: "Parkour" },
       { icon: "🪢", name: "Survival Tools" },
     ],
-    accent: "emerald", locked: true, unlockBy: "badshah",
+    accent: "emerald", locked: false,
   },
   {
     id: "aria", name: "Aria", role: "The Jungle Guardian",
@@ -100,7 +60,20 @@ const ROSTER: LiveChar[] = [
       { icon: "👤", name: "Stealth" },
       { icon: "🌿", name: "Jungle Lore" },
     ],
-    accent: "emerald", locked: true, unlockBy: "badshah",
+    accent: "emerald", locked: false,
+  },
+  {
+    id: "rani", name: "Rani", role: "The Exotic Dancer-Fighter",
+    img: "/game/exotic-fighter.png", level: 78, maxLevel: false,
+    rank: "Blade Dancer", guild: "Temple Guard", title: "The Exotic", playerId: "RANI_77",
+    stats: { power: 82, defense: 68, survival: 74, speed: 95, luck: 80 },
+    skills: [
+      { icon: "🗡️", name: "Twin Daggers" },
+      { icon: "💃", name: "Exotic Dance" },
+      { icon: "✨", name: "Charm" },
+      { icon: "🌀", name: "Evasion" },
+    ],
+    accent: "amber", locked: true,
   },
   {
     id: "k2", name: "K2 Yellow", role: "The Yellow Bandit",
@@ -113,7 +86,7 @@ const ROSTER: LiveChar[] = [
       { icon: "🚗", name: "Getaway" },
       { icon: "⚡", name: "Quick Draw" },
     ],
-    accent: "amber", locked: true, unlockBy: "badshah",
+    accent: "amber", locked: true,
   },
   {
     id: "mowgli", name: "Mowgli", role: "The Jungle Boy",
@@ -126,7 +99,7 @@ const ROSTER: LiveChar[] = [
       { icon: "🐾", name: "Beast Tongue" },
       { icon: "🍃", name: "Camouflage" },
     ],
-    accent: "emerald", locked: true, unlockBy: "badshah",
+    accent: "emerald", locked: true,
   },
   {
     id: "daku", name: "Daku", role: "The Robber",
@@ -139,7 +112,7 @@ const ROSTER: LiveChar[] = [
       { icon: "💰", name: "Loot" },
       { icon: "🕶️", name: "Intimidate" },
     ],
-    accent: "rose", locked: true, unlockBy: "badshah",
+    accent: "rose", locked: true,
   },
 ];
 
@@ -176,18 +149,18 @@ export function LiveMode() {
 
   const triggerAll = useCallback(() => {
     setAllTriggered(true);
-    toast.success("👑 BADSHAH HAS TRIGGERED ALL CHARACTERS", {
-      description: "The Sultan's royal decree unlocks the full roster. All characters are now live.",
+    toast.success("🔓 ALL CHARACTERS UNLOCKED", {
+      description: "The full roster is now live. Every champion is ready for combat.",
     });
   }, []);
 
-  const isUnlocked = (c: LiveChar) => !c.locked || allTriggered || c.id === "badshah" || c.id === "badshah_dragon";
+  const isUnlocked = (c: LiveChar) => !c.locked || allTriggered;
 
   function selectChar(c: LiveChar) {
     if (!isUnlocked(c)) {
       toast.error(`${c.name} is locked`, {
-        description: "Trigger all characters via Badshah to unlock.",
-        action: { label: "Trigger All", onClick: triggerAll },
+        description: "Unlock all characters to access the full roster.",
+        action: { label: "Unlock All", onClick: triggerAll },
       });
       return;
     }
@@ -246,7 +219,7 @@ export function LiveMode() {
 }
 
 /* ------------------------------------------------------------------ */
-/*  SELECT — character grid + Badshah trigger                         */
+/*  SELECT — character grid + Unlock All trigger                      */
 /* ------------------------------------------------------------------ */
 
 function SelectScreen({
@@ -257,7 +230,6 @@ function SelectScreen({
   onSelect: (c: LiveChar) => void;
   onTriggerAll: () => void;
 }) {
-  const badshah = ROSTER[0];
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
       <motion.div
@@ -272,18 +244,18 @@ function SelectScreen({
           Choose Your <span className="text-amber-400 text-glow-amber">Champion</span>
         </h1>
         <p className="mx-auto mt-2 max-w-xl text-sm text-muted-foreground">
-          Badshah the Sultan rules the roster. Trigger his royal decree to unlock every character and enter live combat.
+          Ethan and Aria lead the roster. Unlock every character to unleash the full jungle army and enter live combat.
         </p>
       </motion.div>
 
-      {/* Badshah trigger banner */}
+      {/* Unlock All banner */}
       <motion.div
         initial={{ opacity: 0, scale: 0.97 }}
         animate={{ opacity: 1, scale: 1 }}
         className="relative mb-8 overflow-hidden rounded-2xl border border-amber-500/30 bg-gradient-to-r from-amber-950/40 via-card/60 to-emerald-950/30 p-5 sm:p-6"
       >
         <div className="absolute inset-0 opacity-20">
-          <img src="/game/sultan-avatar.png" alt="" className="h-full w-full object-cover object-top" />
+          <img src="/game/hero-jungle.png" alt="" className="h-full w-full object-cover object-top" />
         </div>
         <div className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-amber-500/20 blur-3xl" />
         <div className="relative flex flex-col items-center gap-5 sm:flex-row sm:justify-between">
@@ -291,18 +263,18 @@ function SelectScreen({
             <motion.div
               animate={{ y: [0, -6, 0] }}
               transition={{ duration: 4, repeat: Infinity, ease: "easeInOut" }}
-              className="relative h-20 w-20 shrink-0 overflow-hidden rounded-xl border-2 border-amber-500/50 shadow-lg shadow-amber-900/40"
+              className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-xl border-2 border-amber-500/50 bg-amber-500/10 shadow-lg shadow-amber-900/40"
             >
-              <img src={badshah.img} alt={badshah.name} className="h-full w-full object-cover object-top" />
+              <Crown className="h-10 w-10 text-amber-400" />
             </motion.div>
             <div>
               <div className="flex items-center gap-2">
-                <Crown className="h-4 w-4 text-amber-400" />
-                <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">The Sultan Commands</span>
+                <Flame className="h-4 w-4 text-amber-400" />
+                <span className="text-xs font-bold uppercase tracking-[0.2em] text-amber-400">Unlock The Full Roster</span>
               </div>
-              <h2 className="mt-1 text-2xl font-black">Trigger All Characters</h2>
+              <h2 className="mt-1 text-2xl font-black">Unlock All Characters</h2>
               <p className="text-sm text-muted-foreground">
-                {allTriggered ? "✓ All characters unlocked. The full roster is live." : "Unlock Rani, Ethan, Aria, K2 Yellow, Mowgli & Daku."}
+                {allTriggered ? "✓ All characters unlocked. The full roster is live." : "Unlock Rani, K2 Yellow, Mowgli & Daku."}
               </p>
             </div>
           </div>
@@ -319,11 +291,11 @@ function SelectScreen({
           >
             {allTriggered ? (
               <>
-                <Sparkles className="h-4 w-4" /> All Triggered
+                <Sparkles className="h-4 w-4" /> All Unlocked
               </>
             ) : (
               <>
-                <Crown className="h-4 w-4" /> Trigger All
+                <Flame className="h-4 w-4" /> Unlock All
               </>
             )}
           </Button>
@@ -394,7 +366,7 @@ function SelectScreen({
 }
 
 /* ------------------------------------------------------------------ */
-/*  PROFILE — Sultan-style avatar screen (from uploaded images)        */
+/*  PROFILE — character avatar screen                                   */
 /* ------------------------------------------------------------------ */
 
 function ProfileScreen({ char, onBack, onPlay }: { char: LiveChar; onBack: () => void; onPlay: () => void }) {

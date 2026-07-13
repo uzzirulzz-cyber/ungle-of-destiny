@@ -58,9 +58,8 @@ const ENEMIES = [
   { name: "Tigers", icon: "🐯", desc: "Apex predators of the jungle canopy. Silent stalkers that ambush from the undergrowth.", threat: "Medium", img: null },
   { name: "Crocodiles", icon: "🐊", desc: "Prehistoric killers lurking in every river crossing. Death rolls in murky water.", threat: "Medium", img: null },
   { name: "Tribal Warriors", icon: "🛡️", desc: "Guardians of the old ways. Masters of spear, trap, and ambush in their homeland.", threat: "High", img: null },
-  { name: "Stone Guardian", icon: "🗿", desc: "A colossus of carved stone and moss, awakened to defend the lost city's heart.", threat: "Extreme", img: "/game/stone-guardian.png" },
+  { name: "Stone Guardian", icon: "🗿", desc: "A colossus of carved stone and moss, awakened to defend the lost city's heart. The final gate. The destiny of all.", threat: "Extreme", img: "/game/stone-guardian.png" },
   { name: "Daku's Bandits", icon: "🕶️", desc: "Highway robbers who ambush caravans on the river roads. Fast, greedy, and desperate.", threat: "Medium", img: "/game/daku.png" },
-  { name: "Badshah — The Ultimate King", icon: "👑", desc: "His kingdom. His rule. He is the ULTIMATE. The tyrant king wielding the relic's full power. The final gate. The destiny of all.", threat: "Extreme", img: "/game/badshah.png" },
 ];
 
 const TECH_FEATURES = [
@@ -415,7 +414,7 @@ function RosterSection() {
       role: "The Exotic Dancer-Fighter",
       img: "/game/exotic-fighter.png",
       tagline: "Her dance is deadly. Exotic. Unstoppable.",
-      bio: "A temple dancer turned lethal warrior. Rani fights with flowing twin daggers, every strike a step of an exotic killing dance. She joins Ethan's cause seeking revenge against Badshah's tyranny.",
+      bio: "A temple dancer turned lethal warrior. Rani fights with flowing twin daggers, every strike a step of an exotic killing dance. She joins Ethan's cause seeking revenge against the tyrant king's oppression.",
       skills: [
         { icon: "🗡️", label: "Twin Daggers" },
         { icon: "💃", label: "Exotic Dance" },
@@ -457,7 +456,7 @@ function RosterSection() {
       role: "The Robber",
       img: "/game/daku.png",
       tagline: "Highwayman. Gun-runner. Survivor.",
-      bio: "A notorious jungle bandit who robs caravans along the river roads. Daku is no hero — but he hates Badshah more than he loves gold. His revolver and getaway trucks prove useful… when he's not robbing you.",
+      bio: "A notorious jungle bandit who robs caravans along the river roads. Daku is no hero — but he hates the tyrant king more than he loves gold. His revolver and getaway trucks prove useful… when he's not robbing you.",
       skills: [
         { icon: "🔫", label: "Revolver" },
         { icon: "🚚", label: "Getaway" },
@@ -465,21 +464,6 @@ function RosterSection() {
         { icon: "🕶️", label: "Intimidate" },
       ],
       accent: "amber",
-    },
-    {
-      name: "Badshah",
-      role: "The Ultimate King",
-      img: "/game/badshah.png",
-      tagline: "His kingdom. His rule. He is the ULTIMATE.",
-      bio: "The tyrant king who rules the jungle from his moss-covered throne. Badshah commands mercenaries, ancient guardians, and the relic's corrupt power. To end the jungle's suffering, he must fall. He is the final gate. He is destiny.",
-      skills: [
-        { icon: "👑", label: "Royal Decree" },
-        { icon: "🔫", label: "K2 Yellow Rifle" },
-        { icon: "💎", label: "Relic Power" },
-        { icon: "⚡", label: "Ultimate Wrath" },
-      ],
-      accent: "amber",
-      boss: true,
     },
   ];
 

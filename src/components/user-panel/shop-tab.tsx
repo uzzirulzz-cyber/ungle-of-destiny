@@ -21,7 +21,7 @@ const CATS = [
   { id: "costume", label: "Clothes" },
   { id: "swimwear", label: "Bikini" },
   { id: "lingerie", label: "Lingerie" },
-  { id: "vice", label: "🍹 Badshah Bar" },
+  { id: "vice", label: "🍹 Jungle Bar" },
   { id: "eatable", label: "Eatables" },
   { id: "drink", label: "Beer" },
   { id: "booster", label: "Boosters" },
