@@ -58,3 +58,4 @@ server.log
 !.env.example
 upload/
 upload/
+.zscripts/
